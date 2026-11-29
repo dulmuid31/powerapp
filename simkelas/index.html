@@ -11,36 +11,19 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <script>
-    (function () {
-      try {
-        var raw = localStorage.getItem("simkelas_ui_prefs_v1");
-        if (!raw) return;
-        var prefs = JSON.parse(raw);
-        var scaleMap = { small: "14.4px", normal: "16px", large: "17.6px", xlarge: "19.2px" };
-        var fontMap = {
-          default: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-          humanist: "'Segoe UI', 'Trebuchet MS', 'Helvetica Neue', Arial, sans-serif",
-          serif: "Georgia, 'Times New Roman', Times, serif",
-          mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
-        };
-        if (prefs.fontSize && scaleMap[prefs.fontSize]) {
-          document.documentElement.style.fontSize = scaleMap[prefs.fontSize];
-        }
-        if (prefs.fontFamily && fontMap[prefs.fontFamily]) {
-          document.documentElement.style.setProperty("--font-family-base", fontMap[prefs.fontFamily]);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <style>
     :root {
       --primary-dark: #042F2E;
       --brand-green: #063B12;
+      --brand-green-mid: #0B5322;
+      --brand-green-soft: #DCFCE7;
+      --brand-green-tint: #ECFDF5;
       --primary: #0F766E;
       --primary-accent: #0D9488;
       --primary-soft: #CCFBF1;
       --primary-tint: #F0FDFA;
+      --gold-display: #FACC15;
+      --gold-hover: #EAB308;
       --bg-canvas: #F2F5F4;
       --bg-card: #FFFFFF;
       --border: #D8E2DF;
@@ -57,27 +40,39 @@
       --success: #047857;
       --success-bg: #ECFDF5;
       --success-border: #A7F3D0;
-      --radius-lg: 14px;
-      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
       --radius-sm: 8px;
       --shadow-sm: 0 1px 3px rgba(4, 47, 46, 0.06), 0 1px 2px rgba(4, 47, 46, 0.04);
-      --shadow-md: 0 8px 24px -4px rgba(4, 47, 46, 0.08);
+      --shadow-md: 0 8px 24px -4px rgba(4, 47, 46, 0.09);
       --bottom-nav-height: 68px;
-      --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    }
-
-    html {
-      font-size: 16px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input,
+    textarea,
+    select,
+    [contenteditable="true"] {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
     }
 
     body {
-      font-family: var(--font-family-base);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-main);
       line-height: 1.5;
@@ -89,7 +84,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* SPLASH SCREEN (HIJAU TUA SENADA LOGO, TANPA TEKS JUDUL) */
+    /* SPLASH SCREEN */
     .app-splash {
       position: fixed;
       inset: 0;
@@ -120,9 +115,9 @@
       -webkit-user-drag: none;
     }
 
-    /* MINIMALIST STICKY HEADER */
+    /* STICKY TOP HEADER */
     .topbar {
-      background: linear-gradient(135deg, #063B12 0%, #042F2E 100%);
+      background: linear-gradient(135deg, #063B12 0%, #084C24 100%);
       color: #FFFFFF;
       padding: 10px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
@@ -132,7 +127,7 @@
     }
 
     .topbar-inner {
-      max-width: 1320px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -163,7 +158,7 @@
     }
 
     .brand-title {
-      font-size: 0.9375rem;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -171,7 +166,7 @@
     }
 
     .brand-sub {
-      font-size: 0.71875rem;
+      font-size: 11.5px;
       color: #D1FAE5;
       white-space: nowrap;
       overflow: hidden;
@@ -179,36 +174,138 @@
       margin-top: 1px;
     }
 
-    /* HEADER SETTINGS BUTTON */
-    .header-settings-btn {
+    /* APP INFO BADGE */
+    .info-badge-btn {
       appearance: none;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       color: #FFFFFF;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      transition: all 0.18s ease;
     }
 
-    .header-settings-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.42);
+    .info-badge-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.55);
     }
 
-    .header-settings-btn:active {
+    .info-badge-btn:active {
       transform: scale(0.96);
     }
 
-    .header-settings-btn:focus-visible {
-      outline: 2px solid #A7F3D0;
-      outline-offset: 2px;
+    /* PWA INSTALL NOTIFICATION BANNER */
+    .pwa-install-banner {
+      max-width: 540px;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #063B12 0%, #094D1C 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(4, 47, 46, 0.16);
+    }
+
+    .pwa-install-banner.is-hidden {
+      display: none !important;
+    }
+
+    .pwa-install-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pwa-install-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+      background: #063B12;
+    }
+
+    .pwa-install-copy {
+      min-width: 0;
+    }
+
+    .pwa-install-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.25;
+    }
+
+    .pwa-install-sub {
+      font-size: 11px;
+      color: #D1FAE5;
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    .pwa-install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pwa-install-cta {
+      appearance: none;
+      border: 1px solid #EAB308;
+      background: var(--gold-display);
+      color: #042F2E;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .pwa-install-cta:hover {
+      background: var(--gold-hover);
+    }
+
+    .pwa-install-cta:active {
+      transform: scale(0.96);
+    }
+
+    .pwa-install-dismiss {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pwa-install-dismiss:hover {
+      background: rgba(255, 255, 255, 0.24);
     }
 
     /* BOTTOM NAVIGATION */
@@ -225,11 +322,11 @@
     }
 
     .bottom-nav-inner {
-      max-width: 840px;
+      max-width: 760px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 4px;
     }
 
     .bnav-item {
@@ -245,7 +342,7 @@
       gap: 3px;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: 0.71875rem;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       position: relative;
@@ -253,34 +350,39 @@
     }
 
     .bnav-item:hover {
-      background: var(--primary-tint);
-      color: var(--primary-dark);
+      background: var(--brand-green-tint);
+      color: var(--brand-green);
     }
 
     .bnav-item.active {
-      color: var(--primary-dark);
-      background: var(--primary-tint);
+      color: var(--brand-green);
+      background: var(--brand-green-tint);
       font-weight: 700;
     }
 
-    .bnav-item.active .bnav-icon {
-      color: var(--primary);
+    .bnav-item.active::after {
+      content: "";
+      position: absolute;
+      bottom: 1px;
+      width: 34px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--brand-green);
     }
 
     .bnav-icon {
       width: 20px;
       height: 20px;
       stroke-width: 2;
-      flex-shrink: 0;
     }
 
     .bnav-badge {
       position: absolute;
       top: 3px;
       right: calc(50% - 20px);
-      background: var(--primary-dark);
+      background: var(--brand-green);
       color: #FFFFFF;
-      font-size: 0.625rem;
+      font-size: 10px;
       font-weight: 700;
       line-height: 1;
       padding: 2px 5px;
@@ -291,9 +393,9 @@
 
     /* MAIN CONTAINER */
     .container {
-      max-width: 1320px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 18px calc(var(--bottom-nav-height) + 34px + env(safe-area-inset-bottom));
+      padding: 14px 14px calc(var(--bottom-nav-height) + 32px + env(safe-area-inset-bottom));
     }
 
     .tab-panel {
@@ -313,7 +415,7 @@
       padding: 9px 14px;
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.8125rem;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -327,12 +429,12 @@
     }
 
     .btn-primary {
-      background: var(--primary-dark);
+      background: var(--brand-green);
       color: #FFFFFF;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--primary);
+      background: var(--brand-green-mid);
     }
 
     .btn-accent {
@@ -345,6 +447,20 @@
       background: #0F766E;
     }
 
+    .btn-gold {
+      background: var(--gold-display);
+      color: #042F2E;
+      border-color: #EAB308;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(234, 179, 8, 0.28);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: var(--gold-hover);
+      border-color: #CA8A04;
+      color: #042F2E;
+    }
+
     .btn-outline {
       background: #FFFFFF;
       color: var(--text-main);
@@ -352,9 +468,9 @@
     }
 
     .btn-outline:hover:not(:disabled) {
-      background: var(--primary-tint);
-      border-color: var(--primary);
-      color: var(--primary-dark);
+      background: var(--brand-green-tint);
+      border-color: var(--brand-green);
+      color: var(--brand-green);
     }
 
     .btn-danger-outline {
@@ -369,100 +485,534 @@
 
     .btn-sm {
       padding: 6px 10px;
-      font-size: 0.75rem;
+      font-size: 12px;
     }
 
-    /* WORKSPACE GRID */
-    .workspace-grid {
+    /* =========================================================================
+       CALCULATOR UI/UX (TAB 1: HITUNG)
+    ========================================================================= */
+    .calc-shell {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Calculator Display Screen */
+    .calc-screen {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .calc-screen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .calc-screen-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #063B12;
+    }
+
+    .calc-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .calc-status-pill.blocked {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-color: #FECACA;
+    }
+
+    .calc-status-pill.pending-scenario {
+      background: #FFFBEB;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    /* Permanent Expression Preview Bar */
+    .calc-expr-bar {
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 32px;
+    }
+
+    .calc-expr-target {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #063B12;
+      background: #DCFCE7;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .calc-expr-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      text-align: right;
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* Interactive Input Slots inside Calculator Display (Always Visible) */
+    .calc-slots-grid {
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    @media (max-width: 920px) {
-      .workspace-grid {
+    .calc-slot {
+      border: 1.5px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      text-align: left;
+      display: block;
+      width: 100%;
+    }
+
+    .calc-slot:hover:not(:disabled):not(.is-disabled) {
+      border-color: #6EE7B7;
+      background: #F0FDF4;
+    }
+
+    .calc-slot.active-slot:not(:disabled):not(.is-disabled) {
+      border-color: #063B12;
+      background: #F0FDF4;
+      box-shadow: 0 0 0 2px rgba(6, 59, 18, 0.15);
+    }
+
+    .calc-slot.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .calc-slot:disabled,
+    .calc-slot.is-disabled {
+      opacity: 0.52;
+      background: #F1F5F9;
+      border-color: #E2E8F0;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .calc-slot:disabled .calc-slot-value,
+    .calc-slot.is-disabled .calc-slot-value {
+      color: #64748B;
+    }
+
+    .calc-slot-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .calc-slot.active-slot .calc-slot-label {
+      color: #063B12;
+    }
+
+    .calc-slot-edit-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #063B12;
+      color: #FFFFFF;
+      display: none;
+    }
+
+    .calc-slot.active-slot:not(:disabled):not(.is-disabled) .calc-slot-edit-tag {
+      display: inline-block;
+    }
+
+    .calc-slot-state-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #E2E8F0;
+      color: #475569;
+      display: none;
+    }
+
+    .calc-slot:disabled .calc-slot-state-tag,
+    .calc-slot.is-disabled .calc-slot-state-tag {
+      display: inline-block;
+    }
+
+    .calc-slot-value {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #063B12;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .calc-slot-sub {
+      font-size: 10.5px;
+      color: #64748B;
+      margin-top: 1px;
+    }
+
+    /* Dark Green Result Strip inside Display */
+    .calc-result-banner {
+      background: linear-gradient(135deg, #063B12 0%, #094D1C 100%);
+      border-radius: 13px;
+      padding: 13px 14px;
+      color: #FFFFFF;
+    }
+
+    .calc-result-main {
+      display: flex;
+      align-items: center;
+    }
+
+    .calc-result-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .calc-result-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #D1FAE5;
+    }
+
+    .calc-result-amount-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .calc-result-amount {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--gold-display);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .calc-result-unit {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+
+    .calc-result-sub {
+      font-size: 11px;
+      color: #A7F3D0;
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       REALISTIC TACTILE 3D KEYPAD CONTROLS & 4x4 KEYCAP GRID
+    ========================================================================= */
+    .calc-pad-tools {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .calc-tool-btn {
+      appearance: none;
+      border: 1px solid #CBD5E1;
+      border-bottom: 3px solid #94A3B8;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      color: #1E293B;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 4px rgba(15, 23, 42, 0.08);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, border-bottom-width 0.06s ease, background 0.12s ease;
+    }
+
+    .calc-tool-btn:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+    }
+
+    .calc-tool-btn:active,
+    .calc-tool-btn.is-pressed {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      box-shadow:
+        inset 0 1px 2px rgba(15, 23, 42, 0.12),
+        0 1px 1px rgba(15, 23, 42, 0.06);
+    }
+
+    .calc-tool-btn.warn {
+      color: #991B1B;
+      border-color: #FECACA;
+      border-bottom: 3px solid #F87171;
+      background: linear-gradient(180deg, #FFF5F5 0%, #FEE2E2 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 2px 4px rgba(185, 28, 28, 0.1);
+    }
+
+    .calc-tool-btn.warn:active,
+    .calc-tool-btn.warn.is-pressed {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+      box-shadow:
+        inset 0 1px 2px rgba(153, 27, 27, 0.15),
+        0 1px 1px rgba(185, 28, 28, 0.08);
+    }
+
+    .calc-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+      border: 1px solid #B8C4D4;
+      border-radius: 16px;
+      box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.08),
+        0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .key-btn {
+      appearance: none;
+      position: relative;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      min-height: 54px;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, border-bottom-width 0.06s ease, filter 0.12s ease;
+    }
+
+    .key-num {
+      background: linear-gradient(180deg, #0B561D 0%, #063B12 68%, #042B0D 100%);
+      color: #FFFFFF;
+      border-color: #0A4D1A;
+      border-bottom: 4px solid #021C08;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+        0 3px 5px rgba(2, 28, 8, 0.28);
+    }
+
+    .key-num:hover {
+      background: linear-gradient(180deg, #0E6523 0%, #074616 68%, #053310 100%);
+    }
+
+    .key-num:active,
+    .key-num.is-pressed {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+      background: linear-gradient(180deg, #053310 0%, #063B12 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.45),
+        0 1px 2px rgba(2, 28, 8, 0.2);
+    }
+
+    .key-num.key-thousands {
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .key-op {
+      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 65%, #CBD5E1 100%);
+      color: #0F172A;
+      border-color: #CBD5E1;
+      border-bottom: 4px solid #64748B;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+      font-size: 24px;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px rgba(100, 116, 139, 0.25),
+        0 3px 5px rgba(15, 23, 42, 0.16);
+    }
+
+    .key-op:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 70%, #CBD5E1 100%);
+    }
+
+    .key-op:active,
+    .key-op.is-pressed {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+      background: linear-gradient(180deg, #CBD5E1 0%, #E2E8F0 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(15, 23, 42, 0.22),
+        0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    .key-eq {
+      background: linear-gradient(180deg, #10B981 0%, #059669 65%, #047857 100%);
+      color: #FFFFFF;
+      border-color: #10B981;
+      border-bottom: 4px solid #064E3B;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+      font-size: 26px;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 1px rgba(6, 78, 59, 0.35),
+        0 3px 5px rgba(6, 78, 59, 0.28);
+    }
+
+    .key-eq:hover {
+      background: linear-gradient(180deg, #34D399 0%, #059669 65%, #047857 100%);
+    }
+
+    .key-eq:active,
+    .key-eq.is-pressed {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+      background: linear-gradient(180deg, #047857 0%, #059669 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(6, 78, 59, 0.45),
+        0 1px 2px rgba(6, 78, 59, 0.2);
+    }
+
+    .calc-bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .calc-scenario-trigger {
+      justify-content: space-between;
+      text-align: left;
+      padding: 9px 12px;
+      min-width: 0;
+    }
+
+    .calc-scenario-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* CUSTOM SCENARIO DROPDOWN MODAL OPTIONS */
+    .scenario-option-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .scenario-option-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .scenario-option-btn:hover {
+      border-color: #6EE7B7;
+      background: #F0FDF4;
+    }
+
+    .scenario-option-btn.selected {
+      border-color: var(--brand-green);
+      background: var(--brand-green-tint);
+      box-shadow: 0 0 0 2px rgba(6, 59, 18, 0.12);
+    }
+
+    .scenario-option-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--brand-green);
+      line-height: 1.3;
+    }
+
+    .scenario-option-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .scenario-option-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .scenario-option-btn.selected .scenario-option-badge {
+      background: var(--brand-green);
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 420px) {
+      .calc-slots-grid {
         grid-template-columns: 1fr;
       }
-    }
-
-    .sticky-summary {
-      position: sticky;
-      top: 72px;
-    }
-
-    @media (max-width: 920px) {
-      .sticky-summary {
-        position: static;
+      .key-btn {
+        min-height: 49px;
+        font-size: 20px;
+      }
+      .calc-result-amount {
+        font-size: 22px;
       }
     }
 
-    /* DESKTOP / PC LAYOUT OPTIMIZATIONS */
-    @media (min-width: 921px) {
-      :root {
-        --bottom-nav-height: 54px;
-      }
-
-      .topbar {
-        padding: 12px 24px;
-      }
-
-      .container {
-        padding: 24px 24px calc(var(--bottom-nav-height) + 36px);
-      }
-
-      .bottom-nav {
-        padding: 7px 16px;
-      }
-
-      .bnav-item {
-        flex-direction: row;
-        gap: 8px;
-        padding: 8px 14px;
-        font-size: 0.8125rem;
-      }
-
-      .bnav-badge {
-        position: static;
-        margin-left: 2px;
-      }
-    }
-
-    @media (min-width: 1024px) {
-      .workspace-grid {
-        gap: 24px;
-      }
-
-      .card {
-        padding: 20px 22px;
-        margin-bottom: 18px;
-      }
-
-      .hero-card {
-        padding: 22px 24px;
-      }
-
-      .audit-desktop-grid {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: 22px;
-        align-items: start;
-      }
-
-      .audit-desktop-side {
-        position: sticky;
-        top: 72px;
-      }
-
-      .reg-desktop-grid {
-        display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
-        gap: 22px;
-        align-items: start;
-      }
-    }
-
-    /* CARDS */
+    /* CARDS & SHARED COMPONENTS (AUDIT, REGULASI, SETTING) */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -484,7 +1034,7 @@
     }
 
     .card-title {
-      font-size: 0.90625rem;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--primary-dark);
       display: flex;
@@ -492,28 +1042,288 @@
       gap: 8px;
     }
 
-    .step-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: var(--primary-dark);
-      color: #FFFFFF;
-      font-size: 0.71875rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
     .legal-chip {
-      font-size: 0.6875rem;
+      font-size: 11px;
       font-weight: 600;
       color: var(--primary);
       background: var(--primary-tint);
       border: 1px solid var(--primary-soft);
       padding: 3px 8px;
       border-radius: 6px;
+    }
+
+    /* SETTING KEYPAD CONTROLS & MINIMALIST DROPDOWN */
+    .setting-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+    }
+
+    .setting-row-stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .setting-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-subcontrol {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .setting-subcontrol-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .setting-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .setting-row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .setting-row-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .minimal-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #FFFFFF;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23063B12' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 32px 7px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      min-width: 165px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .minimal-select:focus {
+      outline: none;
+      border-color: var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(6, 59, 18, 0.12);
+    }
+
+    .minimal-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background-color: #F1F5F9;
+    }
+
+    .volume-control-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 240px;
+    }
+
+    .volume-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .volume-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand-green);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .volume-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand-green);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+    }
+
+    .volume-range:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .volume-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--brand-green);
+      background: var(--brand-green-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      min-width: 42px;
+      text-align: center;
+    }
+
+    .switch-toggle {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .switch-toggle input:checked + .switch-slider {
+      background-color: var(--brand-green);
+    }
+
+    .switch-toggle input:checked + .switch-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* APP INFO MODAL */
+    .app-info-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      max-width: 430px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+
+    .app-info-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .app-info-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #063B12;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .app-info-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #065F46;
+      background: #DCFCE7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .app-info-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .app-info-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .app-info-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.55;
+      display: grid;
+      gap: 10px;
+    }
+
+    .app-info-footnote {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .app-info-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
     }
 
     /* FORM ELEMENTS */
@@ -530,7 +1340,7 @@
     }
 
     .form-group {
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .form-group:last-child {
@@ -539,7 +1349,7 @@
 
     label {
       display: block;
-      font-size: 0.78125rem;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-main);
       margin-bottom: 5px;
@@ -548,7 +1358,7 @@
     .label-hint {
       font-weight: 500;
       color: var(--text-muted);
-      font-size: 0.71875rem;
+      font-size: 11.5px;
       display: block;
       margin-top: 2px;
     }
@@ -563,7 +1373,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       font-family: inherit;
-      font-size: 0.84375rem;
+      font-size: 13.5px;
       color: var(--text-main);
       background: #FFFFFF;
       transition: border-color 0.15s, box-shadow 0.15s;
@@ -582,87 +1392,12 @@
       box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
     }
 
-    .input-currency-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .currency-prefix {
-      position: absolute;
-      left: 12px;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .input-currency {
-      padding-left: 38px !important;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-      font-weight: 600;
-      font-size: 0.875rem !important;
-    }
-
-    /* SCENARIO RADIO CARDS */
-    .scenario-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .scenario-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .scenario-option {
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      background: #FFFFFF;
-      position: relative;
-    }
-
-    .scenario-option:hover {
-      border-color: var(--primary-accent);
-      background: var(--primary-tint);
-    }
-
-    .scenario-option.selected {
-      border-color: var(--primary-dark);
-      background: var(--primary-tint);
-      box-shadow: 0 0 0 1px var(--primary-dark);
-    }
-
-    .scenario-option input {
-      position: absolute;
-      opacity: 0;
-    }
-
-    .scenario-title {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      display: block;
-    }
-
-    .scenario-desc {
-      font-size: 0.71875rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      display: block;
-    }
-
     /* ALERTS */
     .alert {
       padding: 11px 13px;
       border-radius: var(--radius-md);
-      font-size: 0.78125rem;
-      margin-top: 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
       border: 1px solid;
       line-height: 1.5;
     }
@@ -685,106 +1420,10 @@
       color: #064E3B;
     }
 
-    .alert-info {
-      background: var(--primary-tint);
-      border-color: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
     .alert-title {
       font-weight: 700;
       display: block;
       margin-bottom: 3px;
-    }
-
-    /* HERO RESULT CARD */
-    .hero-card {
-      background: linear-gradient(145deg, #063B12 0%, #042F2E 52%, #065F46 100%);
-      color: #FFFFFF;
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 14px;
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hero-label {
-      font-size: 0.71875rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #A7F3D0;
-      font-weight: 700;
-    }
-
-    .hero-status {
-      font-size: 0.6875rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    .hero-status.blocked {
-      background: #991B1B;
-      border-color: #FCA5A5;
-      color: #FEE2E2;
-    }
-
-    .hero-amount {
-      font-size: 1.75rem;
-      font-weight: 800;
-      margin: 8px 0 4px;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-
-    .hero-sub {
-      font-size: 0.75rem;
-      color: #D1FAE5;
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    @media (max-width: 560px) {
-      .kpi-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .kpi-box {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-sm);
-      padding: 9px 11px;
-    }
-
-    .kpi-box-label {
-      font-size: 0.65625rem;
-      color: #A7F3D0;
-      font-weight: 600;
-    }
-
-    .kpi-box-val {
-      font-size: 0.875rem;
-      font-weight: 700;
-      margin-top: 2px;
-      color: #FFFFFF;
     }
 
     /* STACKED PROPORTION BAR */
@@ -824,7 +1463,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      font-size: 0.71875rem;
+      font-size: 11.5px;
       color: var(--text-secondary);
       margin-top: 8px;
     }
@@ -883,13 +1522,13 @@
     }
 
     .meta-k {
-      font-size: 0.6875rem;
+      font-size: 11px;
       color: var(--text-muted);
       font-weight: 600;
     }
 
     .meta-v {
-      font-size: 0.8125rem;
+      font-size: 13px;
       color: var(--text-main);
       font-weight: 700;
       margin-top: 2px;
@@ -898,7 +1537,7 @@
     .audit-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.8125rem;
+      font-size: 13px;
     }
 
     .audit-table th,
@@ -910,7 +1549,7 @@
     }
 
     .audit-table th {
-      font-size: 0.6875rem;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
@@ -936,7 +1575,7 @@
 
     .formula-note {
       display: block;
-      font-size: 0.71875rem;
+      font-size: 11.5px;
       color: var(--text-muted);
       font-weight: 400;
       margin-top: 2px;
@@ -945,7 +1584,7 @@
     .reg-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.8125rem;
+      font-size: 13px;
     }
 
     .reg-table th {
@@ -953,7 +1592,7 @@
       color: #FFFFFF;
       padding: 10px 12px;
       text-align: left;
-      font-size: 0.75rem;
+      font-size: 12px;
     }
 
     .reg-table td {
@@ -976,14 +1615,14 @@
     }
 
     .empty-state-title {
-      font-size: 0.90625rem;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--primary-dark);
       margin-bottom: 6px;
     }
 
     .empty-state-desc {
-      font-size: 0.8125rem;
+      font-size: 13px;
       color: var(--text-secondary);
       max-width: 520px;
       margin: 0 auto 14px;
@@ -1020,13 +1659,13 @@
     }
 
     .reg-doc-title {
-      font-size: 0.875rem;
+      font-size: 14px;
       font-weight: 700;
       color: var(--primary-dark);
     }
 
     .reg-doc-excerpt {
-      font-size: 0.78125rem;
+      font-size: 12.5px;
       color: var(--text-secondary);
       margin-top: 4px;
       display: -webkit-box;
@@ -1079,8 +1718,12 @@
       gap: 10px;
     }
 
+    .modal-head.warn-head {
+      background: #92400E;
+    }
+
     .modal-head h3 {
-      font-size: 0.9375rem;
+      font-size: 15px;
       font-weight: 700;
     }
 
@@ -1091,14 +1734,14 @@
       width: 30px;
       height: 30px;
       border-radius: 6px;
-      font-size: 1.125rem;
+      font-size: 18px;
       cursor: pointer;
     }
 
     .modal-body {
       padding: 18px;
       overflow-y: auto;
-      font-size: 0.84375rem;
+      font-size: 13.5px;
       line-height: 1.65;
     }
 
@@ -1111,86 +1754,6 @@
       gap: 8px;
     }
 
-    /* SETTINGS MODAL SECTIONS */
-    .settings-section {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      background: #FFFFFF;
-      margin-bottom: 14px;
-    }
-
-    .settings-section:last-child {
-      margin-bottom: 0;
-    }
-
-    .settings-section-title {
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .about-box {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 0.8125rem;
-      color: var(--text-secondary);
-    }
-
-    .about-box p {
-      margin-bottom: 10px;
-    }
-
-    .about-box ul {
-      padding-left: 18px;
-      margin: 6px 0 12px;
-      display: grid;
-      gap: 5px;
-    }
-
-    .about-meta-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    @media (max-width: 540px) {
-      .about-meta-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .about-meta-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-    }
-
-    .about-meta-label {
-      font-size: 0.6875rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .about-meta-value {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-top: 2px;
-    }
-
     /* TOAST */
     .toast {
       position: fixed;
@@ -1201,7 +1764,7 @@
       color: #FFFFFF;
       padding: 10px 16px;
       border-radius: 10px;
-      font-size: 0.78125rem;
+      font-size: 12.5px;
       font-weight: 600;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
       opacity: 0;
@@ -1228,23 +1791,18 @@
       }
       .app-splash,
       .topbar,
+      .pwa-install-banner,
       .bottom-nav,
       .no-print,
       #tab-hitung,
       #tab-regulasi,
-      #tab-riwayat,
+      #tab-setting,
       .modal-backdrop,
       .toast {
         display: none !important;
       }
       #tab-audit {
         display: block !important;
-      }
-      .audit-desktop-grid {
-        display: block !important;
-      }
-      .audit-desktop-side {
-        position: static !important;
       }
       .container {
         padding: 0;
@@ -1256,23 +1814,17 @@
         padding-bottom: 10px;
         margin-bottom: 14px;
       }
-      .card,
-      .hero-card {
+      .card {
         box-shadow: none;
         border: 1px solid #CBD5E1;
         break-inside: avoid;
-      }
-      .hero-card {
-        background: #042F2E !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- SPLASH SCREEN: LATAR HIJAU TUA SENADA LOGO, TANPA TEKS JUDUL -->
+  <!-- SPLASH SCREEN -->
   <div id="appSplashScreen" class="app-splash" role="status" aria-label="Memuat aplikasi">
     <img
       src="./icon-512.png"
@@ -1282,7 +1834,7 @@
     />
   </div>
 
-  <!-- MINIMALIST HEADER -->
+  <!-- HEADER -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -1298,21 +1850,43 @@
       </div>
       <button
         type="button"
-        id="openSettingsBtn"
-        class="header-settings-btn"
-        aria-label="Pengaturan Aplikasi"
-        title="Pengaturan &amp; Tentang Aplikasi"
-        onclick="openSettingsModal()"
+        id="infoAppBadge"
+        class="info-badge-btn"
+        aria-haspopup="dialog"
+        aria-controls="appInfoModal"
+        onclick="openAppInfoModal()"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
+        <span>Informasi</span>
       </button>
     </div>
   </header>
 
   <main class="container">
+
+    <!-- NOTIFIKASI INSTAL APLIKASI PWA -->
+    <div id="pwaInstallBanner" class="pwa-install-banner is-hidden no-print" role="region" aria-label="Notifikasi Instalasi Aplikasi">
+      <div class="pwa-install-left">
+        <img
+          src="./icon-192.png"
+          alt="Ikon SimKelas JKN"
+          class="pwa-install-icon"
+          onerror="this.onerror=null;this.src='./icon-512.png';"
+        />
+        <div class="pwa-install-copy">
+          <div class="pwa-install-title">Instal Aplikasi SimKelas JKN</div>
+          <div class="pwa-install-sub">Pasang ke layar utama untuk akses cepat &amp; penuh offline</div>
+        </div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" id="pwaInstallBtn" class="pwa-install-cta" onclick="triggerPwaInstall()">Instal</button>
+        <button type="button" class="pwa-install-dismiss" aria-label="Tutup notifikasi instalasi" onclick="dismissPwaInstallBanner()">&times;</button>
+      </div>
+    </div>
 
     <!-- PRINT HEADER -->
     <div class="print-header-only">
@@ -1323,212 +1897,130 @@
     <div id="dbErrorBanner" style="display:none; margin-bottom:14px;"></div>
 
     <!-- =========================================================
-         TAB 1: HITUNG
+         TAB 1: HITUNG (ANTARMUKA KALKULATOR)
     ========================================================== -->
     <section id="tab-hitung" class="tab-panel active" role="tabpanel" aria-labelledby="nav-btn-hitung">
+      <div class="calc-shell">
 
-      <div class="workspace-grid">
-        <!-- INPUT STEPS -->
-        <div>
-          <!-- STEP 1 -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><span class="step-pill">1</span> Identitas &amp; Eligibilitas Peserta</div>
-              <span class="legal-chip">Perpres 59/2024 Psl 51</span>
+        <!-- LAYAR DISPLAY KALKULATOR -->
+        <div class="calc-screen">
+          <div class="calc-screen-head">
+            <div class="calc-screen-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <circle cx="12" cy="12" r="2"></circle>
+                <path d="M6 12h.01M18 12h.01"></path>
+              </svg>
+              <span>Hasil Perhitungan</span>
             </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="patientName">Nama Pasien / Kode Kasus <span class="label-hint">Opsional (untuk catatan &amp; cetak)</span></label>
-                <input type="text" id="patientName" placeholder="Masukkan nama atau nomor SEP" oninput="recalculate()" />
-              </div>
-              <div class="form-group">
-                <label for="hospitalClass">Tipe / Kelas RS &amp; Regional <span class="label-hint">Opsional (keterangan administrasi)</span></label>
-                <input type="text" id="hospitalClass" placeholder="Contoh: RS Tipe B - Regional 1" oninput="recalculate()" />
-              </div>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="memberSegment">Segmen &amp; Status Kepesertaan BPJS Kesehatan</label>
-                <select id="memberSegment" onchange="recalculate()">
-                  <option value="allowed_ppu">PPU Aktif (Pegawai Swasta / ASN / TNI / Polri / BUMN) — Hak Kelas 1 atau 2</option>
-                  <option value="allowed_pbpu">PBPU Mandiri Aktif (Iuran Sendiri) — Hak Kelas 1 atau 2</option>
-                  <option value="allowed_bp">BP Bukan Pekerja (Pensiunan / Veteran / Investor) — Hak Kelas 1 atau 2</option>
-                  <option value="blocked_pbi">PBI Jaminan Kesehatan (Bantuan Iuran Pemerintah) — Dilarang Naik Kelas</option>
-                  <option value="blocked_k3">PBPU / BP dengan Hak Manfaat Ruang Kelas 3 — Dilarang Naik Kelas</option>
-                  <option value="blocked_phk">PPU Terdampak PHK &amp; Keluarga (Masa Jaminan 6 Bulan) — Dilarang Naik Kelas</option>
-                  <option value="blocked_pemda">Peserta yang Didaftarkan Pemerintah Daerah (PBPU/BP Pemda) — Dilarang Naik Kelas</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="upgradeTrigger">Dasar Penempatan Kamar</label>
-                <select id="upgradeTrigger" onchange="recalculate()">
-                  <option value="aps">Atas Permintaan Sendiri (APS) — Pasien/Keluarga Memilih Naik Kelas</option>
-                  <option value="full_room">Kamar Sesuai Hak Penuh (Dititipkan RS 1 Tingkat di Atasnya &le; 3 Hari)</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="eligibilityAlert"></div>
+            <span class="calc-status-pill pending-scenario" id="calcHeroBadge">Pilih Skenario</span>
           </div>
 
-          <!-- STEP 2 -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><span class="step-pill">2</span> Jenis Layanan &amp; Kenaikan Kelas</div>
-              <span class="legal-chip">Permenkes 3/2023 Psl 48(3)</span>
-            </div>
-
-            <div class="scenario-grid" id="scenarioCards">
-              <label class="scenario-option" id="opt_k2_k1">
-                <input type="radio" name="scenario" value="k2_k1" onchange="onScenarioChange()" />
-                <span class="scenario-title">Kelas 2 &rarr; Kelas 1</span>
-                <span class="scenario-desc">Selisih tarif INA-CBG Kelas 1 dengan Kelas 2</span>
-              </label>
-
-              <label class="scenario-option selected" id="opt_k1_vip">
-                <input type="radio" name="scenario" value="k1_vip" checked onchange="onScenarioChange()" />
-                <span class="scenario-title">Kelas 1 &rarr; VIP / VVIP</span>
-                <span class="scenario-desc">Selisih riil, maksimal 75% INA-CBG Kelas 1</span>
-              </label>
-
-              <label class="scenario-option" id="opt_k2_vip">
-                <input type="radio" name="scenario" value="k2_vip" onchange="onScenarioChange()" />
-                <span class="scenario-title">Kelas 2 &rarr; VIP / VVIP</span>
-                <span class="scenario-desc">Selisih Kls 2–1 + maks 75% INA-CBG Kelas 1</span>
-              </label>
-
-              <label class="scenario-option" id="opt_rajal">
-                <input type="radio" name="scenario" value="rajal" onchange="onScenarioChange()" />
-                <span class="scenario-title">Rawat Jalan Eksekutif</span>
-                <span class="scenario-desc">Selisih paket poli, maks Rp400.000/episode</span>
-              </label>
-            </div>
+          <!-- BARIS EKSPRESI / INPUT AKTIF (PERMANEN) -->
+          <div class="calc-expr-bar">
+            <span class="calc-expr-target" id="calcActiveFieldBadge">Skenario Belum Dipilih</span>
+            <span class="calc-expr-text mono" id="calcExpressionLine">&mdash;</span>
           </div>
 
-          <!-- STEP 3 -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><span class="step-pill">3</span> Komponen Tarif INA-CBG &amp; Tarif Riil RS</div>
-              <span class="legal-chip">Satuan Rupiah (IDR)</span>
-            </div>
+          <!-- SLOT INPUT TARIF YANG SELALU TAMPIL (AKTIF / NONAKTIF SESUAI SKENARIO) -->
+          <div class="calc-slots-grid" id="calcSlotsContainer">
+            <!-- Slot 1 -->
+            <button type="button" id="calcSlot1Card" class="calc-slot is-disabled" disabled aria-disabled="true" onclick="selectCalcField(0)">
+              <div class="calc-slot-label">
+                <span id="calcSlot1Label">Tarif Hak Kelas (Slot 1)</span>
+                <span class="calc-slot-edit-tag">Aktif</span>
+                <span class="calc-slot-state-tag">Nonaktif</span>
+              </div>
+              <div class="calc-slot-value mono" id="calcSlot1Value">&mdash;</div>
+              <div class="calc-slot-sub" id="calcSlot1Sub">Pilih skenario naik kelas</div>
+            </button>
 
-            <div id="inpatientInputs">
-              <div class="form-group" id="groupInaK2" style="display:none;">
-                <label for="inaK2">Tarif Paket INA-CBG Kelas 2 (Hak Peserta)</label>
-                <div class="input-currency-wrap">
-                  <span class="currency-prefix">Rp</span>
-                  <input type="text" inputmode="numeric" id="inaK2" class="input-currency" value="0" placeholder="0" oninput="formatCurrencyInput(this); recalculate()" />
-                </div>
+            <!-- Slot 2 -->
+            <button type="button" id="calcSlot2Card" class="calc-slot is-disabled" disabled aria-disabled="true" onclick="selectCalcField(1)">
+              <div class="calc-slot-label">
+                <span id="calcSlot2Label">Tarif Tujuan / Riil (Slot 2)</span>
+                <span class="calc-slot-edit-tag">Aktif</span>
+                <span class="calc-slot-state-tag">Nonaktif</span>
               </div>
+              <div class="calc-slot-value mono" id="calcSlot2Value">&mdash;</div>
+              <div class="calc-slot-sub" id="calcSlot2Sub">Pilih skenario naik kelas</div>
+            </button>
 
-              <div class="form-group" id="groupInaK1">
-                <label for="inaK1">Tarif Paket INA-CBG Kelas 1 <span class="label-hint">Dasar acuan perhitungan &amp; plafon 75%</span></label>
-                <div class="input-currency-wrap">
-                  <span class="currency-prefix">Rp</span>
-                  <input type="text" inputmode="numeric" id="inaK1" class="input-currency" value="0" placeholder="0" oninput="formatCurrencyInput(this); recalculate()" />
-                </div>
+            <!-- Slot 3 (Permanen tampil; aktif saat Kelas 2 -> VIP, nonaktif pada skenario lain) -->
+            <button type="button" id="calcSlot3Card" class="calc-slot full-span is-disabled" disabled aria-disabled="true" onclick="selectCalcField(2)">
+              <div class="calc-slot-label">
+                <span id="calcSlot3Label">Tarif Tambahan (Slot 3)</span>
+                <span class="calc-slot-edit-tag">Aktif</span>
+                <span class="calc-slot-state-tag">Nonaktif</span>
               </div>
-
-              <div class="form-group" id="groupRealVip">
-                <label for="realVip">Total Tarif Riil RS (Kelas VIP / VVIP / Tujuan) <span class="label-hint">Total tagihan seluruh episode rawat inap di kamar tujuan</span></label>
-                <div class="input-currency-wrap">
-                  <span class="currency-prefix">Rp</span>
-                  <input type="text" inputmode="numeric" id="realVip" class="input-currency" value="0" placeholder="0" oninput="formatCurrencyInput(this); recalculate()" />
-                </div>
-              </div>
-            </div>
-
-            <div id="outpatientInputs" style="display:none;">
-              <div class="form-group">
-                <label for="inaRajal">Tarif Paket INA-CBG Rawat Jalan Reguler <span class="label-hint">Porsi yang dijamin BPJS Kesehatan</span></label>
-                <div class="input-currency-wrap">
-                  <span class="currency-prefix">Rp</span>
-                  <input type="text" inputmode="numeric" id="inaRajal" class="input-currency" value="0" placeholder="0" oninput="formatCurrencyInput(this); recalculate()" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="realRajal">Total Tarif Paket Poli Eksekutif RS <span class="label-hint">Total tagihan paket rawat jalan eksekutif sebelum dikurangi INA-CBG</span></label>
-                <div class="input-currency-wrap">
-                  <span class="currency-prefix">Rp</span>
-                  <input type="text" inputmode="numeric" id="realRajal" class="input-currency" value="0" placeholder="0" oninput="formatCurrencyInput(this); recalculate()" />
-                </div>
-              </div>
-            </div>
+              <div class="calc-slot-value mono" id="calcSlot3Value">&mdash;</div>
+              <div class="calc-slot-sub" id="calcSlot3Sub">Tidak aktif pada skenario ini</div>
+            </button>
           </div>
 
-          <!-- STEP 4 -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title"><span class="step-pill">4</span> Skema Pembayar Selisih / COB (Opsional)</div>
-              <span class="legal-chip">Permenkes 3/2023 Psl 48(5)</span>
-            </div>
-
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="payerType">Pihak Penanggung Selisih</label>
-                <select id="payerType" onchange="recalculate()">
-                  <option value="self">Peserta Sendiri / Keluarga (100% Mandiri)</option>
-                  <option value="cob">Asuransi Kesehatan Tambahan (COB)</option>
-                  <option value="employer">Pemberi Kerja / Perusahaan</option>
-                </select>
-              </div>
-              <div class="form-group" id="groupCobLimit" style="display:none;">
-                <label for="cobLimit">Plafon Tanggungan COB / Perusahaan <span class="label-hint">Batas jaminan selisih kelas</span></label>
-                <div class="input-currency-wrap">
-                  <span class="currency-prefix">Rp</span>
-                  <input type="text" inputmode="numeric" id="cobLimit" class="input-currency" value="0" placeholder="0" oninput="formatCurrencyInput(this); recalculate()" />
+          <!-- BLOK HASIL HIJAU TUA DENGAN NOMINAL KUNING EMAS -->
+          <div class="calc-result-banner">
+            <div class="calc-result-main">
+              <div class="calc-result-info">
+                <div class="calc-result-label">Selisih Biaya Sah Wajib Dibayar</div>
+                <div class="calc-result-amount-row">
+                  <div class="calc-result-amount mono" id="calcHeroTotal">Rp 0</div>
+                  <div class="calc-result-unit" id="calcCapChip">Plafon: Rp 0</div>
                 </div>
+                <div class="calc-result-sub" id="calcHeroSub">Silakan pilih skenario naik kelas terlebih dahulu</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- QUICK RESULT PANEL -->
-        <div class="sticky-summary">
-          <div class="hero-card">
-            <div class="hero-top">
-              <div>
-                <div class="hero-label">Total Selisih Biaya Sah Wajib Dibayar</div>
-                <div class="hero-amount mono" id="calcHeroTotal">Rp 0</div>
-                <div class="hero-sub" id="calcHeroSub">Skenario: Hak Kelas 1 naik ke VIP / Di Atas Kelas 1</div>
-              </div>
-              <span class="hero-status" id="calcHeroBadge">Menunggu Input</span>
-            </div>
-
-            <div class="kpi-row">
-              <div class="kpi-box">
-                <div class="kpi-box-label">Dijamin BPJS (INA-CBG)</div>
-                <div class="kpi-box-val mono" id="calcHeroBpjs">Rp 0</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-box-label">Ditanggung COB / PT</div>
-                <div class="kpi-box-val mono" id="calcHeroCob">Rp 0</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-box-label">Neto Dibayar Pasien</div>
-                <div class="kpi-box-val mono" id="calcHeroPatient">Rp 0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Tindakan Perhitungan</div>
-              <span class="legal-chip" id="calcCapChip">Plafon: Rp 0</span>
-            </div>
-            <p style="font-size:0.78125rem; color:var(--text-secondary); margin-bottom:12px;">
-              Simpan hasil ke database lokal (IndexedDB) atau buka tab <strong>Audit</strong> untuk memeriksa rincian rumus pasal, cetak slip PDF, dan ekspor Excel.
-            </p>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <button type="button" class="btn btn-primary" onclick="saveToHistory()">+ Simpan ke Riwayat</button>
-              <button type="button" class="btn btn-outline" onclick="switchTab('audit')">Lihat Rincian Audit &rarr;</button>
-              <button type="button" class="btn btn-outline" onclick="resetCalculatorForm()">Reset (0)</button>
-            </div>
-          </div>
+        <!-- BILAH KENDALI CEPAT KEYPAD -->
+        <div class="calc-pad-tools">
+          <button type="button" class="calc-tool-btn" data-haptic="op" onclick="cycleActiveCalcField()">Kolom &#8644;</button>
+          <button type="button" class="calc-tool-btn" data-haptic="op" onclick="keypadBackspace()">&#9003; Hapus</button>
+          <button type="button" class="calc-tool-btn warn" data-haptic="op" onclick="keypadClearField()">C (Kolom)</button>
+          <button type="button" class="calc-tool-btn warn" data-haptic="op" onclick="resetCalculatorForm()">AC (Reset)</button>
         </div>
+
+        <!-- KEYPAD KALKULATOR 4x4 -->
+        <div class="calc-keypad" role="group" aria-label="Tombol Keypad Kalkulator">
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('7')">7</button>
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('8')">8</button>
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('9')">9</button>
+          <button type="button" class="key-btn key-op" data-haptic="op" aria-label="Bagi" onclick="keypadPressOperator('/')">&#247;</button>
+
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('4')">4</button>
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('5')">5</button>
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('6')">6</button>
+          <button type="button" class="key-btn key-op" data-haptic="op" aria-label="Kali" onclick="keypadPressOperator('*')">&#215;</button>
+
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('1')">1</button>
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('2')">2</button>
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('3')">3</button>
+          <button type="button" class="key-btn key-op" data-haptic="op" aria-label="Kurang" onclick="keypadPressOperator('-')">&#8722;</button>
+
+          <button type="button" class="key-btn key-num" data-haptic="digit" onclick="keypadPressDigit('0')">0</button>
+          <button type="button" class="key-btn key-num key-thousands" data-haptic="digit" title="Tambah tiga nol ribuan (000)" onclick="keypadPressThousands()">000</button>
+          <button type="button" class="key-btn key-op" data-haptic="op" aria-label="Tambah" onclick="keypadPressOperator('+')">+</button>
+          <button type="button" class="key-btn key-eq" data-haptic="eq" aria-label="Sama dengan" onclick="keypadEvaluate()">=</button>
+        </div>
+
+        <!-- TOMBOL AKSI: PILIH SKENARIO (WARNA GOLD) & SIMPAN RIWAYAT -->
+        <div class="calc-bottom-actions">
+          <button
+            type="button"
+            id="scenarioDropdownBtn"
+            class="btn btn-gold calc-scenario-trigger"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="scenarioPickerModal"
+            onclick="openScenarioModal()"
+          >
+            <span class="calc-scenario-trigger-text" id="scenarioDropdownLabel">Pilih Skenario Naik Kelas</span>
+            <span aria-hidden="true">&#9662;</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="saveToHistory()">+ Simpan Riwayat</button>
+        </div>
+
       </div>
     </section>
 
@@ -1540,8 +2032,8 @@
       <!-- EXPORT & PRINT TOOLBAR -->
       <div class="audit-toolbar no-print">
         <div>
-          <div style="font-size:0.90625rem; font-weight:800; color:var(--primary-dark);">Lembar Audit &amp; Kepatuhan Selisih Biaya</div>
-          <div style="font-size:0.75rem; color:var(--text-secondary);">Cetak slip audit PDF atau unduh laporan Excel (.xlsx) secara offline</div>
+          <div style="font-size:14.5px; font-weight:800; color:var(--primary-dark);">Lembar Audit &amp; Kepatuhan Selisih Biaya</div>
+          <div style="font-size:12px; color:var(--text-secondary);">Cetak slip audit PDF atau unduh laporan Excel (.xlsx) secara offline</div>
         </div>
         <div class="audit-toolbar-actions">
           <button type="button" class="btn btn-outline" onclick="printAuditSlip()">
@@ -1555,101 +2047,95 @@
         </div>
       </div>
 
-      <div class="audit-desktop-grid">
-        <div>
-          <!-- CASE METADATA SUMMARY -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Ringkasan Kasus &amp; Status Verifikasi</div>
-              <span class="legal-chip" id="auditStatusChip">Menunggu Input</span>
-            </div>
-            <div class="meta-grid">
-              <div class="meta-item">
-                <div class="meta-k">Pasien / Kode Kasus</div>
-                <div class="meta-v" id="auditMetaPatient">-</div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-k">Tipe RS / Regional</div>
-                <div class="meta-v" id="auditMetaHospital">-</div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-k">Segmen Kepesertaan</div>
-                <div class="meta-v" id="auditMetaSegment">-</div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-k">Dasar Penempatan Kamar</div>
-                <div class="meta-v" id="auditMetaTrigger">-</div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-k">Skenario Layanan</div>
-                <div class="meta-v" id="auditMetaScenario">-</div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-k">Total Selisih Sah / Neto Pasien</div>
-                <div class="meta-v mono" id="auditMetaAmounts">Rp 0 / Rp 0</div>
-              </div>
-            </div>
+      <!-- CASE METADATA SUMMARY -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Ringkasan Kasus &amp; Status Verifikasi</div>
+          <span class="legal-chip" id="auditStatusChip">Pilih Skenario</span>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-k">Pasien / Kode Kasus</div>
+            <div class="meta-v" id="auditMetaPatient">-</div>
           </div>
+          <div class="meta-item">
+            <div class="meta-k">Tipe RS / Regional</div>
+            <div class="meta-v" id="auditMetaHospital">-</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-k">Segmen Kepesertaan</div>
+            <div class="meta-v" id="auditMetaSegment">-</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-k">Dasar Penempatan Kamar</div>
+            <div class="meta-v" id="auditMetaTrigger">-</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-k">Skenario Layanan</div>
+            <div class="meta-v" id="auditMetaScenario">-</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-k">Total Selisih Sah / Neto Pasien</div>
+            <div class="meta-v mono" id="auditMetaAmounts">Rp 0 / Rp 0</div>
+          </div>
+        </div>
+      </div>
 
-          <!-- STEP-BY-STEP LEGAL AUDIT TABLE -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Rincian Audit Rumus Perhitungan</div>
-              <span class="legal-chip">Audit Casemix &amp; Kasir</span>
-            </div>
+      <!-- PROPORTION BAR CARD -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Struktur Pembiayaan Episode Perawatan</div>
+          <span class="legal-chip" id="resCapRatio">Batas Plafon Hukum: Rp 0</span>
+        </div>
 
-            <div style="overflow-x:auto;">
-              <table class="audit-table">
-                <thead>
-                  <tr>
-                    <th>Tahapan &amp; Dasar Pasal</th>
-                    <th style="text-align:right;">Nominal</th>
-                  </tr>
-                </thead>
-                <tbody id="auditTableBody"></tbody>
-              </table>
-            </div>
+        <div class="bar-wrap">
+          <div class="stacked-bar">
+            <div class="bar-seg-bpjs" id="barBpjs" style="width: 0%;"></div>
+            <div class="bar-seg-cob" id="barCob" style="width: 0%;"></div>
+            <div class="bar-seg-patient" id="barPatient" style="width: 0%;"></div>
+            <div class="bar-seg-absorbed" id="barAbsorbed" style="width: 0%;"></div>
+          </div>
+          <div class="legend-list">
+            <span class="legend-item"><i class="dot" style="background:#0F766E;"></i> Jaminan BPJS (<span id="lblBpjs">Rp 0</span>)</span>
+            <span class="legend-item"><i class="dot" style="background:#0284C7;"></i> COB / Perusahaan (<span id="lblCob">Rp 0</span>)</span>
+            <span class="legend-item"><i class="dot" style="background:#D97706;"></i> Selisih Pasien (<span id="lblPatient">Rp 0</span>)</span>
+            <span class="legend-item"><i class="dot" style="background:#DC2626;"></i> Di Atas Plafon / Beban RS (<span id="lblAbsorbed">Rp 0</span>)</span>
           </div>
         </div>
 
-        <div class="audit-desktop-side">
-          <!-- PROPORTION BAR CARD -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Struktur Pembiayaan Episode Perawatan</div>
-              <span class="legal-chip" id="resCapRatio">Batas Plafon Hukum: Rp 0</span>
-            </div>
+        <div id="overchargeAlert"></div>
+      </div>
 
-            <div class="bar-wrap">
-              <div class="stacked-bar">
-                <div class="bar-seg-bpjs" id="barBpjs" style="width: 0%;"></div>
-                <div class="bar-seg-cob" id="barCob" style="width: 0%;"></div>
-                <div class="bar-seg-patient" id="barPatient" style="width: 0%;"></div>
-                <div class="bar-seg-absorbed" id="barAbsorbed" style="width: 0%;"></div>
-              </div>
-              <div class="legend-list">
-                <span class="legend-item"><i class="dot" style="background:#0F766E;"></i> Jaminan BPJS (<span id="lblBpjs">Rp 0</span>)</span>
-                <span class="legend-item"><i class="dot" style="background:#0284C7;"></i> COB / Perusahaan (<span id="lblCob">Rp 0</span>)</span>
-                <span class="legend-item"><i class="dot" style="background:#D97706;"></i> Selisih Pasien (<span id="lblPatient">Rp 0</span>)</span>
-                <span class="legend-item"><i class="dot" style="background:#DC2626;"></i> Di Atas Plafon / Beban RS (<span id="lblAbsorbed">Rp 0</span>)</span>
-              </div>
-            </div>
-
-            <div id="overchargeAlert"></div>
-          </div>
-
-          <!-- COMPLIANCE NOTES -->
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">Catatan Kepatuhan &amp; Perlindungan Peserta</div>
-            </div>
-            <ul style="padding-left:18px; font-size:0.78125rem; color:var(--text-secondary); display:grid; gap:7px;">
-              <li><strong>Kewajiban Informasi Awal:</strong> FKRTL wajib menginformasikan estimasi selisih biaya kepada peserta/keluarga sebelum pelayanan diberikan dan menuangkannya dalam surat persetujuan tertulis.</li>
-              <li><strong>Perlindungan Plafon 75%:</strong> Apabila selisih tarif riil VIP melebihi batas maksimal 75% tarif INA-CBG Kelas 1, kelebihan biaya di atas plafon tersebut <strong>tidak boleh dibebankan</strong> kepada peserta BPJS Kesehatan.</li>
-              <li><strong>Pengecualian Pasal 48 ayat (4):</strong> Jika total biaya pelayanan riil RS pada kelas lebih tinggi ternyata masih berada di bawah atau sama dengan tarif INA-CBG hak peserta, selisih biaya tidak diberlakukan (Rp 0).</li>
-            </ul>
-          </div>
+      <!-- STEP-BY-STEP LEGAL AUDIT TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Rincian Audit Rumus Perhitungan</div>
+          <span class="legal-chip">Audit Casemix &amp; Kasir</span>
         </div>
+
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Tahapan &amp; Dasar Pasal</th>
+                <th style="text-align:right;">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMPLIANCE NOTES -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Catatan Kepatuhan &amp; Perlindungan Peserta</div>
+        </div>
+        <ul style="padding-left:18px; font-size:12.5px; color:var(--text-secondary); display:grid; gap:7px;">
+          <li><strong>Kewajiban Informasi Awal:</strong> FKRTL wajib menginformasikan estimasi selisih biaya kepada peserta/keluarga sebelum pelayanan diberikan dan menuangkannya dalam surat persetujuan tertulis.</li>
+          <li><strong>Perlindungan Plafon 75%:</strong> Apabila selisih tarif riil VIP melebihi batas maksimal 75% tarif INA-CBG Kelas 1, kelebihan biaya di atas plafon tersebut <strong>tidak boleh dibebankan</strong> kepada peserta BPJS Kesehatan.</li>
+          <li><strong>Pengecualian Pasal 48 ayat (4):</strong> Jika total biaya pelayanan riil RS pada kelas lebih tinggi ternyata masih berada di bawah atau sama dengan tarif INA-CBG hak peserta, selisih biaya tidak diberlakukan (Rp 0).</li>
+        </ul>
       </div>
     </section>
 
@@ -1658,121 +2144,210 @@
     ========================================================== -->
     <section id="tab-regulasi" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-regulasi">
 
-      <div class="reg-desktop-grid">
-        <!-- LOCAL REGULATION REPOSITORY (INDEXEDDB) -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Repositori Sumber Regulasi Lokal (Offline)</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="toggleRegForm(true)">+ Tambah Regulasi</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('regImportInput').click()">Impor JSON</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="exportRegulationsJson()">Ekspor JSON</button>
-              <input type="file" id="regImportInput" accept=".json,application/json" style="display:none;" onchange="importRegulationsJson(event)" />
-            </div>
+      <!-- LOCAL REGULATION REPOSITORY (INDEXEDDB) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Repositori Sumber Regulasi Lokal (Offline)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleRegForm(true)">+ Tambah Regulasi</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('regImportInput').click()">Impor JSON</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportRegulationsJson()">Ekspor JSON</button>
+            <input type="file" id="regImportInput" accept=".json,application/json" style="display:none;" onchange="importRegulationsJson(event)" />
           </div>
-
-          <!-- ADD / EDIT REGULATION FORM -->
-          <div id="regFormContainer" style="display:none; background:#F8FAFC; border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; margin-bottom:16px;">
-            <div style="font-size:0.84375rem; font-weight:700; color:var(--primary-dark); margin-bottom:10px;" id="regFormHeading">Tambah Sumber Regulasi Valid</div>
-            <input type="hidden" id="regEditId" value="" />
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="regNumber">Nomor &amp; Jenis Peraturan *</label>
-                <input type="text" id="regNumber" placeholder="Contoh: Peraturan Menteri Kesehatan Nomor ..." />
-              </div>
-              <div class="form-group">
-                <label for="regYear">Tahun &amp; Status Berlaku *</label>
-                <input type="text" id="regYear" placeholder="Contoh: 2023 — Berlaku" />
-              </div>
-            </div>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="regTitle">Judul / Tentang Peraturan *</label>
-                <input type="text" id="regTitle" placeholder="Masukkan judul resmi peraturan" />
-              </div>
-              <div class="form-group">
-                <label for="regArticles">Pasal / Ayat Terkait</label>
-                <input type="text" id="regArticles" placeholder="Contoh: Pasal 48 ayat (1) s.d. (5)" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="regContent">Isi Ketentuan / Ringkasan Resmi *</label>
-              <textarea id="regContent" placeholder="Salin bunyi pasal atau ringkasan terverifikasi dari dokumen resmi..."></textarea>
-            </div>
-            <div class="form-group">
-              <label for="regSourceNote">Keterangan Sumber Dokumen (Opsional)</label>
-              <input type="text" id="regSourceNote" placeholder="Contoh: Salinan Lembaran Negara / JDIH Kemenkes" />
-            </div>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="toggleRegForm(false)">Batal</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="submitRegulationForm()">Simpan Regulasi ke Lokal</button>
-            </div>
-          </div>
-
-          <!-- FILTER & SEARCH -->
-          <div class="form-group" style="margin-bottom:14px;">
-            <input type="search" id="regSearchInput" placeholder="Cari nomor peraturan, tahun, pasal, atau kata kunci isi regulasi..." oninput="renderRegulations()" />
-          </div>
-
-          <!-- LIST OR EMPTY STATE -->
-          <div id="regListContainer"></div>
         </div>
 
-        <!-- SYSTEM CALCULATION FORMULA MATRIX -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">Acuan Rumus Mesin Hitung Sistem (Referensi Teknis Aplikasi)</div>
-            <span class="legal-chip">Logika Bawaan Sistem</span>
+        <!-- ADD / EDIT REGULATION FORM -->
+        <div id="regFormContainer" style="display:none; background:#F8FAFC; border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; margin-bottom:16px;">
+          <div style="font-size:13.5px; font-weight:700; color:var(--primary-dark); margin-bottom:10px;" id="regFormHeading">Tambah Sumber Regulasi Valid</div>
+          <input type="hidden" id="regEditId" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regNumber">Nomor &amp; Jenis Peraturan *</label>
+              <input type="text" id="regNumber" placeholder="Contoh: Peraturan Menteri Kesehatan Nomor ..." />
+            </div>
+            <div class="form-group">
+              <label for="regYear">Tahun &amp; Status Berlaku *</label>
+              <input type="text" id="regYear" placeholder="Contoh: 2023 — Berlaku" />
+            </div>
           </div>
-          <p style="font-size:0.78125rem; color:var(--text-secondary); margin-bottom:12px;">
-            Matriks berikut merupakan parameter rumus yang digunakan secara internal oleh kalkulator aplikasi ini berdasarkan acuan regulasi yang telah ditetapkan pada sistem awal:
-          </p>
-          <div style="overflow-x:auto;">
-            <table class="reg-table">
-              <thead>
-                <tr>
-                  <th style="width:24%;">Jenis Peningkatan</th>
-                  <th style="width:42%;">Rumus Perhitungan Sistem</th>
-                  <th style="width:34%;">Ketentuan Batas &amp; Pengecualian</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Hak Kelas 2 &rarr; Kelas 1</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(b)</span></td>
-                  <td class="mono" style="font-size:0.75rem;">Tarif INA-CBG Kelas 1 &minus; Tarif INA-CBG Kelas 2</td>
-                  <td>Selisih langsung antar paket INA-CBG Kelas 1 dan Kelas 2 tanpa plafon persentase 75%.</td>
-                </tr>
-                <tr>
-                  <td><strong>Hak Kelas 1 &rarr; VIP / Di Atas Kelas 1</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(c)</span></td>
-                  <td class="mono" style="font-size:0.75rem;">MIN(Tarif Riil VIP &minus; INA-CBG Kelas 1, 75% &times; INA-CBG Kelas 1)</td>
-                  <td>Maksimal 75% dari tarif INA-CBG Kelas 1. Jika tarif riil &le; INA-CBG Kelas 1, selisih = Rp 0 (Pasal 48 ayat 4).</td>
-                </tr>
-                <tr>
-                  <td><strong>Hak Kelas 2 &rarr; VIP / Di Atas Kelas 1</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(d)</span></td>
-                  <td class="mono" style="font-size:0.75rem;">(INA-CBG Kls 1 &minus; INA-CBG Kls 2) + MIN(Riil VIP &minus; INA-CBG Kls 1, 75% &times; INA-CBG Kls 1)</td>
-                  <td>Gabungan selisih Kelas 2 ke Kelas 1 ditambah maksimal 75% tarif INA-CBG Kelas 1.</td>
-                </tr>
-                <tr>
-                  <td><strong>Rawat Jalan Eksekutif</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(a)</span></td>
-                  <td class="mono" style="font-size:0.75rem;">MIN(Paket Poli Eksekutif &minus; INA-CBG Rajal, Rp400.000)</td>
-                  <td>Maksimal Rp400.000,00 per episode rawat jalan eksekutif.</td>
-                </tr>
-                <tr>
-                  <td><strong>Peserta Dilarang Naik Kelas</strong><br><span class="formula-note">Perpres 59/2024 Psl 51(3)</span></td>
-                  <td class="mono" style="font-size:0.75rem;">Tidak diperkenankan naik kelas JKN</td>
-                  <td>Berlaku untuk: (1) PBI, (2) PBPU Kelas 3, (3) BP Kelas 3, (4) PPU PHK &amp; keluarga (jaminan 6 bulan), dan (5) Peserta didaftarkan Pemda.</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="regTitle">Judul / Tentang Peraturan *</label>
+              <input type="text" id="regTitle" placeholder="Masukkan judul resmi peraturan" />
+            </div>
+            <div class="form-group">
+              <label for="regArticles">Pasal / Ayat Terkait</label>
+              <input type="text" id="regArticles" placeholder="Contoh: Pasal 48 ayat (1) s.d. (5)" />
+            </div>
           </div>
+          <div class="form-group">
+            <label for="regContent">Isi Ketentuan / Ringkasan Resmi *</label>
+            <textarea id="regContent" placeholder="Salin bunyi pasal atau ringkasan terverifikasi dari dokumen resmi..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="regSourceNote">Keterangan Sumber Dokumen (Opsional)</label>
+            <input type="text" id="regSourceNote" placeholder="Contoh: Salinan Lembaran Negara / JDIH Kemenkes" />
+          </div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleRegForm(false)">Batal</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitRegulationForm()">Simpan Regulasi ke Lokal</button>
+          </div>
+        </div>
+
+        <!-- FILTER & SEARCH -->
+        <div class="form-group" style="margin-bottom:14px;">
+          <input type="search" id="regSearchInput" placeholder="Cari nomor peraturan, tahun, pasal, atau kata kunci isi regulasi..." oninput="renderRegulations()" />
+        </div>
+
+        <!-- LIST OR EMPTY STATE -->
+        <div id="regListContainer"></div>
+      </div>
+
+      <!-- SYSTEM CALCULATION FORMULA MATRIX -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Acuan Rumus Mesin Hitung Sistem (Referensi Teknis Aplikasi)</div>
+          <span class="legal-chip">Logika Bawaan Sistem</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+          Matriks berikut merupakan parameter rumus yang digunakan secara internal oleh kalkulator aplikasi ini berdasarkan acuan regulasi yang telah ditetapkan pada sistem awal:
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="reg-table">
+            <thead>
+              <tr>
+                <th style="width:24%;">Jenis Peningkatan</th>
+                <th style="width:42%;">Rumus Perhitungan Sistem</th>
+                <th style="width:34%;">Ketentuan Batas &amp; Pengecualian</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Hak Kelas 2 &rarr; Kelas 1</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(b)</span></td>
+                <td class="mono" style="font-size:12px;">Tarif INA-CBG Kelas 1 &minus; Tarif INA-CBG Kelas 2</td>
+                <td>Selisih langsung antar paket INA-CBG Kelas 1 dan Kelas 2 tanpa plafon persentase 75%.</td>
+              </tr>
+              <tr>
+                <td><strong>Hak Kelas 1 &rarr; VIP / Di Atas Kelas 1</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(c)</span></td>
+                <td class="mono" style="font-size:12px;">MIN(Tarif Riil VIP &minus; INA-CBG Kelas 1, 75% &times; INA-CBG Kelas 1)</td>
+                <td>Maksimal 75% dari tarif INA-CBG Kelas 1. Jika tarif riil &le; INA-CBG Kelas 1, selisih = Rp 0 (Pasal 48 ayat 4).</td>
+              </tr>
+              <tr>
+                <td><strong>Hak Kelas 2 &rarr; VIP / Di Atas Kelas 1</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(d)</span></td>
+                <td class="mono" style="font-size:12px;">(INA-CBG Kls 1 &minus; INA-CBG Kls 2) + MIN(Riil VIP &minus; INA-CBG Kls 1, 75% &times; INA-CBG Kelas 1)</td>
+                <td>Gabungan selisih Kelas 2 ke Kelas 1 ditambah maksimal 75% tarif INA-CBG Kelas 1.</td>
+              </tr>
+              <tr>
+                <td><strong>Rawat Jalan Eksekutif</strong><br><span class="formula-note">Permenkes 3/2023 Psl 48(3)(a)</span></td>
+                <td class="mono" style="font-size:12px;">MIN(Paket Poli Eksekutif &minus; INA-CBG Rajal, Rp400.000)</td>
+                <td>Maksimal Rp400.000,00 per episode rawat jalan eksekutif.</td>
+              </tr>
+              <tr>
+                <td><strong>Peserta Dilarang Naik Kelas</strong><br><span class="formula-note">Perpres 59/2024 Psl 51(3)</span></td>
+                <td class="mono" style="font-size:12px;">Tidak diperkenankan naik kelas JKN</td>
+                <td>Berlaku untuk: (1) PBI, (2) PBPU Kelas 3, (3) BP Kelas 3, (4) PPU PHK &amp; keluarga (jaminan 6 bulan), dan (5) Peserta didaftarkan Pemda.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         TAB 4: RIWAYAT
+         TAB 4: SETTING (PENGATURAN KEYPAD, INSTAL PWA & RIWAYAT)
     ========================================================== -->
-    <section id="tab-riwayat" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-riwayat">
+    <section id="tab-setting" class="tab-panel" role="tabpanel" aria-labelledby="nav-btn-setting">
+
+      <!-- BAGIAN 1: PENGATURAN KEYPAD (GETAR, TINGKAT GETAR, VOLUME & NADA) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Pengaturan Keypad Kalkulator</div>
+          <span class="legal-chip">Tersimpan Lokal</span>
+        </div>
+
+        <div class="setting-list">
+          <!-- KONTROL GETAR & TINGKAT GETAR -->
+          <div class="setting-row setting-row-stack">
+            <div class="setting-row-top">
+              <div class="setting-row-info">
+                <div class="setting-row-title">Feedback Getar Tombol Keypad</div>
+                <div class="setting-row-desc">Memberikan getaran haptik saat tombol keypad disentuh pada perangkat Android &amp; seluler.</div>
+              </div>
+              <label class="switch-toggle" aria-label="Aktifkan feedback getar keypad">
+                <input type="checkbox" id="settingVibrateToggle" checked onchange="handleKeypadSettingChange(true)" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div class="setting-subcontrol">
+              <label for="settingVibrateLevel" class="setting-subcontrol-label" style="margin-bottom:0;">Tingkat Getar</label>
+              <select id="settingVibrateLevel" class="minimal-select" aria-label="Pilih tingkat getar keypad" onchange="handleKeypadSettingChange(true)">
+                <option value="low">Lemah (Halus)</option>
+                <option value="medium" selected>Sedang (Standar)</option>
+                <option value="high">Kuat (Tegas)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KONTROL SUARA SENTUH, VOLUME & DROPDOWN NADA MINIMALIS -->
+          <div class="setting-row setting-row-stack">
+            <div class="setting-row-top">
+              <div class="setting-row-info">
+                <div class="setting-row-title">Suara Sentuh Keypad</div>
+                <div class="setting-row-desc">Memutar nada sintetis offline saat menekan tombol keypad di seluruh perangkat Android.</div>
+              </div>
+              <label class="switch-toggle" aria-label="Aktifkan suara sentuh keypad">
+                <input type="checkbox" id="settingSoundToggle" checked onchange="handleKeypadSettingChange(true)" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-subcontrol">
+              <label for="settingSoundVolume" class="setting-subcontrol-label" style="margin-bottom:0;">Volume Suara</label>
+              <div class="volume-control-wrap">
+                <input
+                  type="range"
+                  id="settingSoundVolume"
+                  class="volume-range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="75"
+                  aria-label="Atur volume suara sentuh keypad"
+                  oninput="handleVolumeInputPreview()"
+                  onchange="handleKeypadSettingChange(true)"
+                />
+                <span id="settingSoundVolumeVal" class="volume-badge mono">75%</span>
+              </div>
+            </div>
+
+            <div class="setting-subcontrol">
+              <label for="settingTonePreset" class="setting-subcontrol-label" style="margin-bottom:0;">Nada Sentuh</label>
+              <select id="settingTonePreset" class="minimal-select" aria-label="Pilih nada sentuh keypad" onchange="handleKeypadSettingChange(true)">
+                <option value="soft">Lembut (Soft)</option>
+                <option value="mechanical">Klik Mekanik</option>
+                <option value="crisp">Klik Tegas (Crisp)</option>
+                <option value="bell">Nada Tinggi (Bell)</option>
+                <option value="wood">Ketukan Kayu</option>
+              </select>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; padding-top:4px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="testKeypadFeedback()">Uji Getar &amp; Nada</button>
+            </div>
+          </div>
+
+          <!-- STATUS & TOMBOL INSTALASI APLIKASI PWA -->
+          <div class="setting-row" id="pwaInstallSettingCard">
+            <div class="setting-row-info">
+              <div class="setting-row-title">Instalasi Aplikasi (PWA Offline)</div>
+              <div class="setting-row-desc" id="pwaInstallSettingStatus">Pasang aplikasi ke layar utama perangkat agar dapat dibuka penuh tanpa browser.</div>
+            </div>
+            <button type="button" id="pwaInstallSettingBtn" class="btn btn-gold btn-sm" onclick="triggerPwaInstall()">Instal Aplikasi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAGIAN 2: RIWAYAT PERHITUNGAN TERSIMPAN -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">Riwayat Perhitungan Tersimpan (IndexedDB Lokal)</div>
@@ -1835,94 +2410,190 @@
         <span>Regulasi</span>
       </button>
 
-      <button type="button" id="nav-btn-riwayat" class="bnav-item" role="tab" aria-selected="false" aria-controls="tab-riwayat" data-tab="riwayat" onclick="switchTab('riwayat')">
+      <button type="button" id="nav-btn-setting" class="bnav-item" role="tab" aria-selected="false" aria-controls="tab-setting" data-tab="setting" onclick="switchTab('setting')">
         <span class="bnav-badge" id="histCount">0</span>
         <svg class="bnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
-        <span>Riwayat</span>
+        <span>Setting</span>
       </button>
     </div>
   </nav>
 
-  <!-- SETTINGS & ABOUT MODAL -->
-  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" onclick="if (event.target === this) closeSettingsModal();">
-    <div class="modal-box">
+  <!-- MODAL INFORMASI APLIKASI & PENGEMBANG -->
+  <div
+    id="appInfoModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="appInfoModalTitle"
+    onclick="if (event.target === this) closeAppInfoModal()"
+  >
+    <div class="app-info-card">
+      <div class="app-info-top">
+        <img
+          src="./icon-192.png"
+          alt="Ikon Aplikasi SimKelas JKN"
+          class="app-info-icon"
+          onerror="this.onerror=null;this.src='./icon-512.png';"
+        />
+        <div>
+          <span class="app-info-pill">INFORMASI PENGEMBANG</span>
+          <h3 class="app-info-name" id="appInfoModalTitle">SimKelas JKN</h3>
+          <div class="app-info-sub">Simulator &amp; Audit Naik Kelas JKN &bull; v3.1</div>
+        </div>
+      </div>
+
+      <div class="app-info-box">
+        <div>
+          <strong>Dirancang &amp; Dikembangkan oleh:</strong><br />
+          Dul Muid (Bang Dul)
+        </div>
+        <div>
+          <strong>Domisili:</strong> Brebes, Jawa Tengah
+        </div>
+        <div>
+          <strong>Cakupan Sistem:</strong> Perhitungan selisih biaya naik kelas rawat inap JKN (Kelas 2 &rarr; Kelas 1, Kelas 1 &rarr; VIP, Kelas 2 &rarr; VIP), Rawat Jalan Eksekutif, audit kepatuhan plafon maksimal 75%, serta arsip riwayat dan regulasi lokal offline.
+        </div>
+      </div>
+
+      <p class="app-info-footnote">
+        *Hasil simulasi mengacu pada Permenkes No. 3 Tahun 2023 Pasal 48 dan Perpres No. 59 Tahun 2024 Pasal 51 sebagai alat bantu hitung administratif yang beroperasi penuh secara offline.
+      </p>
+
+      <div class="app-info-actions">
+        <button type="button" class="btn btn-outline" onclick="closeAppInfoModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN INSTALASI MANUAL PWA -->
+  <div
+    id="installGuideModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="installGuideTitle"
+    onclick="if (event.target === this) closeInstallGuideModal()"
+  >
+    <div class="modal-box" style="max-width:430px;">
       <div class="modal-head">
-        <h3 id="settingsModalTitle">Pengaturan &amp; Tentang Aplikasi</h3>
-        <button type="button" class="modal-close" aria-label="Tutup pengaturan" onclick="closeSettingsModal()">&times;</button>
+        <h3 id="installGuideTitle">Cara Instal Aplikasi SimKelas JKN</h3>
+        <button type="button" class="modal-close" aria-label="Tutup panduan instalasi" onclick="closeInstallGuideModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <!-- PENGATURAN TIPOGRAFI -->
-        <div class="settings-section">
-          <div class="settings-section-title">
-            <span>Tampilan Jenis &amp; Ukuran Huruf</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="resetTypographySettings()">Default</button>
-          </div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="settingFontFamily">Jenis Huruf (Font) <span class="label-hint">Menggunakan font sistem lokal (100% offline)</span></label>
-              <select id="settingFontFamily" onchange="onTypographyPreferenceChange()">
-                <option value="default">Sans-Serif Modern (Default Sistem)</option>
-                <option value="humanist">Humanist Sans (Tegas &amp; Jelas)</option>
-                <option value="serif">Serif Klasik (Formal Dokumen)</option>
-                <option value="mono">Monospace (Presisi Angka &amp; Tabel)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="settingFontSize">Ukuran Huruf <span class="label-hint">Menyesuaikan keterbacaan di layar HP &amp; PC</span></label>
-              <select id="settingFontSize" onchange="onTypographyPreferenceChange()">
-                <option value="small">Kecil (90%)</option>
-                <option value="normal" selected>Normal / Standar (100%)</option>
-                <option value="large">Besar (110%)</option>
-                <option value="xlarge">Sangat Besar (120%)</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <p style="margin-bottom:10px; font-weight:700; color:var(--brand-green);">Perangkat Android (Chrome / Edge / Samsung Internet):</p>
+        <ol style="padding-left:18px; font-size:13px; color:var(--text-main); margin-bottom:14px; display:grid; gap:5px;">
+          <li>Ketuk ikon menu browser (<strong>&#8942;</strong> atau <strong>&#9776;</strong>) di pojok layar.</li>
+          <li>Pilih menu <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke layar utama"</strong>.</li>
+          <li>Konfirmasi pemasangan hingga ikon <strong>SimKelas JKN</strong> muncul di layar utama.</li>
+        </ol>
+        <p style="margin-bottom:8px; font-weight:700; color:var(--brand-green);">Perangkat iPhone / iPad (Safari):</p>
+        <ol style="padding-left:18px; font-size:13px; color:var(--text-main); display:grid; gap:5px;">
+          <li>Ketuk tombol <strong>Bagikan (Share)</strong> di bilah bawah Safari.</li>
+          <li>Gulir ke bawah lalu pilih <strong>"Tambah ke Layar Utama"</strong>.</li>
+        </ol>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeInstallGuideModal()">Mengerti</button>
+      </div>
+    </div>
+  </div>
 
-        <!-- TENTANG APLIKASI & PENGEMBANG -->
-        <div class="settings-section">
-          <div class="settings-section-title">
-            <span>Tentang Aplikasi</span>
-            <span class="legal-chip">PWA Offline</span>
-          </div>
-          <div class="about-box">
-            <p>
-              <strong>SimKelas JKN</strong> adalah aplikasi kalkulator dan audit kepatuhan selisih biaya naik kelas perawatan peserta BPJS Kesehatan (JKN) yang dirancang untuk membantu petugas kasir rumah sakit, tim Casemix/JKN, dan peserta dalam menghitung kewajiban selisih biaya secara cepat, transparan, dan akurat sesuai ketentuan regulasi yang berlaku.
-            </p>
-            <p>
-              Aplikasi ini menyelesaikan permasalahan kesalahan hitung manual, ketidakjelasan batas plafon maksimal 75% INA-CBG Kelas 1, serta risiko pembebanan selisih biaya di atas ketentuan kepada peserta—dan seluruh proses berjalan 100% mandiri secara luring (offline) tanpa memerlukan koneksi internet maupun server eksternal.
-            </p>
-            <div style="font-weight:700; color:var(--primary-dark); margin-top:4px;">Fitur Unggulan:</div>
-            <ul>
-              <li><strong>Kalkulator Otomatis Multi-Skenario:</strong> Mendukung simulasi naik Kelas 2 ke Kelas 1, Kelas 1 ke VIP/VVIP, Kelas 2 ke VIP/VVIP, serta Rawat Jalan Eksekutif lengkap dengan validasi segmen peserta.</li>
-              <li><strong>Audit Plafon &amp; Skema COB:</strong> Mendeteksi otomatis kelebihan tagihan di atas batas plafon hukum 75% maupun batas Rp400.000 serta menghitung porsi tanggungan asuransi tambahan (COB) atau perusahaan.</li>
-              <li><strong>Cetak Slip Audit &amp; Ekspor Excel (.xlsx) Offline:</strong> Menghasilkan lembar audit siap cetak PDF dan berkas Excel murni secara lokal di perangkat tanpa pustaka eksternal.</li>
-              <li><strong>Penyimpanan Riwayat &amp; Repositori Regulasi Lokal:</strong> Menyimpan arsip perhitungan dan referensi regulasi secara persisten menggunakan database lokal IndexedDB.</li>
-            </ul>
-            <div class="about-meta-row">
-              <div class="about-meta-card">
-                <div class="about-meta-label">Versi Aplikasi</div>
-                <div class="about-meta-value mono">v1.1.0</div>
-              </div>
-              <div class="about-meta-card">
-                <div class="about-meta-label">Pengembang / Organisasi</div>
-                <div class="about-meta-value">Dul Muid</div>
-              </div>
+  <!-- MODAL PERINGATAN: WAJIB PILIH SKENARIO SEBELUM MENGGUNAKAN KEYPAD -->
+  <div
+    id="scenarioWarningModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="scenarioWarningTitle"
+    onclick="if (event.target === this) closeScenarioWarningModal()"
+  >
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head warn-head">
+        <h3 id="scenarioWarningTitle">Pilih Skenario Naik Kelas Terlebih Dahulu</h3>
+        <button type="button" class="modal-close" aria-label="Tutup modal peringatan" onclick="closeScenarioWarningModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:10px; color:var(--text-main); font-weight:600;">
+          Tombol keypad belum dapat digunakan sebelum Anda menentukan skenario naik kelas perawatan.
+        </p>
+        <p style="font-size:12.5px; color:var(--text-secondary);">
+          Silakan pilih salah satu skenario naik kelas (misalnya <strong>Kelas 1 &rarr; VIP</strong>, <strong>Kelas 2 &rarr; Kelas 1</strong>, <strong>Kelas 2 &rarr; VIP</strong>, atau <strong>Rawat Jalan &rarr; Poli Eksekutif</strong>) agar kolom tarif aktif sesuai rumus yang berlaku.
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeScenarioWarningModal()">Tutup</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="closeScenarioWarningModal(); openScenarioModal();">Pilih Skenario Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM SCENARIO DROPDOWN MODAL -->
+  <div
+    id="scenarioPickerModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="scenarioModalTitle"
+    onclick="if (event.target === this) closeScenarioModal()"
+  >
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="scenarioModalTitle">Pilih Skenario Naik Kelas Perawatan</h3>
+        <button type="button" class="modal-close" aria-label="Tutup modal skenario" onclick="closeScenarioModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="scenario-option-list" role="listbox" aria-label="Daftar skenario naik kelas perawatan">
+          <button type="button" class="scenario-option-btn" data-scenario="k1_vip" onclick="selectScenarioFromModal('k1_vip')">
+            <div>
+              <div class="scenario-option-title">Kelas 1 &rarr; VIP / Di Atas Kelas 1</div>
+              <div class="scenario-option-desc">Plafon maksimal 75% &times; Tarif INA-CBG Kelas 1 (Pasal 48 ayat 3 huruf c)</div>
             </div>
-          </div>
+            <span class="scenario-option-badge">2 Kolom</span>
+          </button>
+
+          <button type="button" class="scenario-option-btn" data-scenario="k2_k1" onclick="selectScenarioFromModal('k2_k1')">
+            <div>
+              <div class="scenario-option-title">Kelas 2 &rarr; Kelas 1</div>
+              <div class="scenario-option-desc">Selisih langsung INA-CBG Kelas 1 &minus; INA-CBG Kelas 2 (Pasal 48 ayat 3 huruf b)</div>
+            </div>
+            <span class="scenario-option-badge">2 Kolom</span>
+          </button>
+
+          <button type="button" class="scenario-option-btn" data-scenario="k2_vip" onclick="selectScenarioFromModal('k2_vip')">
+            <div>
+              <div class="scenario-option-title">Kelas 2 &rarr; VIP / Di Atas Kelas 1</div>
+              <div class="scenario-option-desc">(INA-CBG Kls 1 &minus; Kls 2) + maks. 75% INA-CBG Kls 1 (Pasal 48 ayat 3 huruf d)</div>
+            </div>
+            <span class="scenario-option-badge">3 Kolom</span>
+          </button>
+
+          <button type="button" class="scenario-option-btn" data-scenario="rajal" onclick="selectScenarioFromModal('rajal')">
+            <div>
+              <div class="scenario-option-title">Rawat Jalan &rarr; Poli Eksekutif</div>
+              <div class="scenario-option-desc">Selisih Paket Poli Eksekutif maks. Rp400.000/episode (Pasal 48 ayat 3 huruf a)</div>
+            </div>
+            <span class="scenario-option-badge">2 Kolom</span>
+          </button>
         </div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-primary btn-sm" onclick="closeSettingsModal()">Selesai</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeScenarioModal()">Tutup</button>
       </div>
     </div>
   </div>
 
   <!-- REGULATION DETAIL MODAL -->
-  <div id="regDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="regModalTitle" onclick="if (event.target === this) closeRegDetailModal();">
+  <div
+    id="regDetailModal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="regModalTitle"
+    onclick="if (event.target === this) closeRegDetailModal()"
+  >
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="regModalTitle">Detail Regulasi</h3>
@@ -1942,7 +2613,7 @@
     "use strict";
 
     /* =========================================================================
-       1. UTILITIES & SANITIZATION
+       1. UTILITIES, SANITIZATION & ANTI-TEXT-BLOCK GUARD
     ========================================================================= */
     function escapeHtml(str) {
       return String(str == null ? "" : str)
@@ -1954,19 +2625,8 @@
     }
 
     function formatRupiah(num) {
-      const clean = Math.round(Number(num) || 0);
+      const clean = Math.max(0, Math.round(Number(num) || 0));
       return "Rp " + clean.toLocaleString("id-ID");
-    }
-
-    function parseRupiah(str) {
-      if (typeof str === "number") return Math.max(0, Math.round(str));
-      const digits = String(str || "").replace(/[^\d]/g, "");
-      return digits ? parseInt(digits, 10) : 0;
-    }
-
-    function formatCurrencyInput(el) {
-      const val = parseRupiah(el.value);
-      el.value = val ? val.toLocaleString("id-ID") : "0";
     }
 
     let toastTimer = null;
@@ -1978,6 +2638,23 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
     }
+
+    // Mencegah seleksi / blok teks tidak sengaja saat sentuh lama di perangkat seluler
+    document.addEventListener("selectstart", (event) => {
+      const target = event.target;
+      if (target && typeof target.closest === "function" && target.closest("input, textarea, select, [contenteditable='true']")) {
+        return;
+      }
+      event.preventDefault();
+    });
+
+    document.addEventListener("contextmenu", (event) => {
+      const target = event.target;
+      if (target && typeof target.closest === "function" && target.closest("input, textarea, select, [contenteditable='true']")) {
+        return;
+      }
+      event.preventDefault();
+    });
 
     /* =========================================================================
        2. SPLASH SCREEN CONTROLLER
@@ -2000,7 +2677,411 @@
     setTimeout(hideSplashScreen, 2000);
 
     /* =========================================================================
-       3. INDEXEDDB DATABASE ENGINE & SAFE MIGRATION
+       3. PWA INSTALL NOTIFICATION CONTROLLER
+    ========================================================================= */
+    let deferredInstallPrompt = null;
+    let installBannerDismissed = false;
+
+    function isAppInstalledStandalone() {
+      return (
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function isMobileInstallCandidate() {
+      const ua = navigator.userAgent || "";
+      return /Android|iPhone|iPad|iPod/i.test(ua);
+    }
+
+    function updatePwaInstallUI() {
+      const banner = document.getElementById("pwaInstallBanner");
+      const settingStatus = document.getElementById("pwaInstallSettingStatus");
+      const settingBtn = document.getElementById("pwaInstallSettingBtn");
+      const installed = isAppInstalledStandalone();
+
+      if (installed) {
+        if (banner) banner.classList.add("is-hidden");
+        if (settingStatus) {
+          settingStatus.textContent = "Aplikasi sudah terpasang dan berjalan dalam mode mandiri offline.";
+        }
+        if (settingBtn) {
+          settingBtn.textContent = "Terpasang";
+          settingBtn.disabled = true;
+          settingBtn.classList.remove("btn-gold");
+          settingBtn.classList.add("btn-outline");
+        }
+        return;
+      }
+
+      if (settingBtn) {
+        settingBtn.disabled = false;
+        settingBtn.textContent = "Instal Aplikasi";
+      }
+
+      const shouldShowBanner = !installBannerDismissed && (Boolean(deferredInstallPrompt) || isMobileInstallCandidate());
+      if (banner) {
+        banner.classList.toggle("is-hidden", !shouldShowBanner);
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      updatePwaInstallUI();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installBannerDismissed = true;
+      updatePwaInstallUI();
+      showToast("Aplikasi SimKelas JKN berhasil diinstal ke perangkat.");
+    });
+
+    function dismissPwaInstallBanner() {
+      installBannerDismissed = true;
+      const banner = document.getElementById("pwaInstallBanner");
+      if (banner) banner.classList.add("is-hidden");
+    }
+
+    async function triggerPwaInstall() {
+      if (isAppInstalledStandalone()) {
+        showToast("Aplikasi sudah terinstal di perangkat ini.");
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            deferredInstallPrompt = null;
+            dismissPwaInstallBanner();
+            showToast("Pemasangan aplikasi dimulai...");
+          }
+        } catch (err) {
+          openInstallGuideModal();
+        }
+      } else {
+        openInstallGuideModal();
+      }
+    }
+
+    function openInstallGuideModal() {
+      const modal = document.getElementById("installGuideModal");
+      if (modal) modal.classList.add("open");
+    }
+
+    function closeInstallGuideModal() {
+      const modal = document.getElementById("installGuideModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    /* =========================================================================
+       4. NETWORK EVENT HANDLER (BACKGROUND TOAST ONLY)
+    ========================================================================= */
+    window.addEventListener("online", () => {
+      showToast("Koneksi jaringan kembali online.");
+    });
+
+    window.addEventListener("offline", () => {
+      showToast("Mode Offline aktif — aplikasi tetap berjalan penuh secara lokal.");
+    });
+
+    /* =========================================================================
+       5. APP INFO & WARNING MODALS
+    ========================================================================= */
+    function openAppInfoModal() {
+      const modal = document.getElementById("appInfoModal");
+      if (!modal) return;
+      modal.classList.add("open");
+    }
+
+    function closeAppInfoModal() {
+      const modal = document.getElementById("appInfoModal");
+      if (!modal) return;
+      modal.classList.remove("open");
+    }
+
+    function openScenarioWarningModal() {
+      const modal = document.getElementById("scenarioWarningModal");
+      if (!modal) return;
+      modal.classList.add("open");
+    }
+
+    function closeScenarioWarningModal() {
+      const modal = document.getElementById("scenarioWarningModal");
+      if (!modal) return;
+      modal.classList.remove("open");
+    }
+
+    /* =========================================================================
+       6. KEYPAD HAPTIC VIBRATION & ANDROID-SAFE WEB AUDIO TONE ENGINE (OFFLINE)
+    ========================================================================= */
+    const keypadSettings = {
+      vibrate: true,
+      vibrateLevel: "medium",
+      sound: true,
+      soundVolume: 75,
+      tonePreset: "soft"
+    };
+
+    const VIBRATE_PROFILES = {
+      low: { digit: 12, op: 15, eq: 22, warn: [18, 25, 18] },
+      medium: { digit: 26, op: 32, eq: 45, warn: [35, 35, 35] },
+      high: { digit: 48, op: 58, eq: 80, warn: [55, 40, 55] }
+    };
+
+    let lastPointerFeedbackAt = 0;
+
+    const KeypadFeedbackEngine = {
+      audioCtx: null,
+      unlocked: false,
+
+      ensureContext() {
+        if (!this.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.audioCtx = new AudioCtx();
+          }
+        }
+        if (!this.audioCtx) return null;
+
+        if (this.audioCtx.state === "suspended") {
+          this.audioCtx.resume().catch(() => {});
+        }
+
+        if (!this.unlocked) {
+          try {
+            const buffer = this.audioCtx.createBuffer(1, 1, 22050);
+            const source = this.audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(this.audioCtx.destination);
+            source.start(0);
+            this.unlocked = true;
+          } catch (e) {
+            // Akan dicoba ulang pada interaksi sentuh berikutnya
+          }
+        }
+        return this.audioCtx;
+      },
+
+      trigger(kind = "digit", fromPointer = false) {
+        const nowTs = Date.now();
+        if (fromPointer) {
+          lastPointerFeedbackAt = nowTs;
+        } else if (nowTs - lastPointerFeedbackAt < 280) {
+          return;
+        }
+
+        // 1. Feedback Getar Android dengan Tingkat Intensitas
+        if (keypadSettings.vibrate && typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try {
+            const levelKey = VIBRATE_PROFILES[keypadSettings.vibrateLevel] ? keypadSettings.vibrateLevel : "medium";
+            const profile = VIBRATE_PROFILES[levelKey];
+            const pattern = profile[kind] || profile.digit;
+            navigator.vibrate(0);
+            navigator.vibrate(pattern);
+          } catch (e) {
+            // Abaikan jika perangkat/browser memblokir getar
+          }
+        }
+
+        // 2. Suara Sentuh Web Audio dengan Pengatur Volume & Nada
+        const volPct = Math.max(0, Math.min(100, Number(keypadSettings.soundVolume) || 0));
+        if (!keypadSettings.sound || volPct <= 0) return;
+
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime;
+          const volScale = volPct / 100;
+          const preset = keypadSettings.tonePreset || "soft";
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          let freq = 480;
+          let endFreq = null;
+          let type = "sine";
+          let dur = 0.055;
+          let peakGain = 0.48 * volScale;
+
+          if (preset === "mechanical") {
+            type = "triangle";
+            freq = kind === "op" ? 410 : (kind === "eq" ? 520 : (kind === "warn" ? 240 : 340));
+            endFreq = freq * 0.65;
+            dur = 0.038;
+            peakGain = 0.52 * volScale;
+          } else if (preset === "crisp") {
+            type = "triangle";
+            freq = kind === "op" ? 660 : (kind === "eq" ? 820 : (kind === "warn" ? 300 : 560));
+            dur = 0.045;
+            peakGain = 0.48 * volScale;
+          } else if (preset === "bell") {
+            type = "sine";
+            freq = kind === "op" ? 880 : (kind === "eq" ? 1046 : (kind === "warn" ? 330 : 740));
+            dur = 0.085;
+            peakGain = 0.44 * volScale;
+          } else if (preset === "wood") {
+            type = "sine";
+            freq = kind === "op" ? 720 : (kind === "eq" ? 860 : (kind === "warn" ? 310 : 620));
+            endFreq = freq * 0.68;
+            dur = 0.048;
+            peakGain = 0.52 * volScale;
+          } else {
+            // soft
+            type = "sine";
+            freq = kind === "op" ? 580 : (kind === "eq" ? 698 : (kind === "warn" ? 280 : 480));
+            dur = 0.055;
+            peakGain = 0.48 * volScale;
+          }
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(80, endFreq), now + dur);
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(Math.max(0.002, peakGain), now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + dur + 0.012);
+        } catch (e) {
+          // Abaikan kesalahan audio jika konteks belum siap
+        }
+      }
+    };
+
+    // Buka kunci AudioContext secara global pada sentuhan pertama di perangkat Android
+    ["pointerdown", "touchstart"].forEach((evtName) => {
+      document.addEventListener(evtName, () => {
+        KeypadFeedbackEngine.ensureContext();
+      }, { passive: true });
+    });
+
+    // Efek tombol tertekan 3D & pemicu haptik/suara instan saat jari menyentuh keypad
+    function bindTactileKeypadEvents() {
+      const tactileButtons = document.querySelectorAll(".key-btn, .calc-tool-btn");
+      tactileButtons.forEach((btn) => {
+        btn.addEventListener("pointerdown", () => {
+          btn.classList.add("is-pressed");
+          const kind = btn.dataset.haptic || "digit";
+          if (!calcState.scenario) {
+            KeypadFeedbackEngine.trigger("warn", true);
+          } else {
+            KeypadFeedbackEngine.trigger(kind, true);
+          }
+        });
+
+        const releaseBtn = () => btn.classList.remove("is-pressed");
+        btn.addEventListener("pointerup", releaseBtn);
+        btn.addEventListener("pointercancel", releaseBtn);
+        btn.addEventListener("pointerleave", releaseBtn);
+      });
+    }
+
+    function syncKeypadSettingsUI() {
+      const vibEl = document.getElementById("settingVibrateToggle");
+      const vibLevelEl = document.getElementById("settingVibrateLevel");
+      const sndEl = document.getElementById("settingSoundToggle");
+      const volEl = document.getElementById("settingSoundVolume");
+      const volValEl = document.getElementById("settingSoundVolumeVal");
+      const presetEl = document.getElementById("settingTonePreset");
+
+      const vibOn = Boolean(keypadSettings.vibrate);
+      const sndOn = Boolean(keypadSettings.sound);
+      const vol = Math.max(0, Math.min(100, Number(keypadSettings.soundVolume) || 0));
+
+      if (vibEl) vibEl.checked = vibOn;
+      if (vibLevelEl) {
+        vibLevelEl.value = VIBRATE_PROFILES[keypadSettings.vibrateLevel] ? keypadSettings.vibrateLevel : "medium";
+        vibLevelEl.disabled = !vibOn;
+      }
+
+      if (sndEl) sndEl.checked = sndOn;
+      if (volEl) {
+        volEl.value = String(vol);
+        volEl.disabled = !sndOn;
+      }
+      if (volValEl) {
+        volValEl.textContent = vol + "%";
+      }
+      if (presetEl) {
+        const validPresets = ["soft", "mechanical", "crisp", "bell", "wood"];
+        presetEl.value = validPresets.includes(keypadSettings.tonePreset) ? keypadSettings.tonePreset : "soft";
+        presetEl.disabled = !sndOn;
+      }
+    }
+
+    async function loadKeypadSettingsFromDB() {
+      try {
+        const saved = await DBManager.getMeta("keypad_settings");
+        if (saved && typeof saved === "object") {
+          keypadSettings.vibrate = saved.vibrate !== undefined ? Boolean(saved.vibrate) : true;
+          keypadSettings.vibrateLevel = VIBRATE_PROFILES[saved.vibrateLevel] ? saved.vibrateLevel : "medium";
+          keypadSettings.sound = saved.sound !== undefined ? Boolean(saved.sound) : true;
+          keypadSettings.soundVolume = saved.soundVolume !== undefined
+            ? Math.max(0, Math.min(100, Number(saved.soundVolume) || 0))
+            : 75;
+          const validPresets = ["soft", "mechanical", "crisp", "bell", "wood"];
+          keypadSettings.tonePreset = validPresets.includes(saved.tonePreset) ? saved.tonePreset : "soft";
+        }
+      } catch (e) {
+        // Gunakan nilai bawaan jika database belum siap
+      }
+      syncKeypadSettingsUI();
+    }
+
+    function handleVolumeInputPreview() {
+      const volEl = document.getElementById("settingSoundVolume");
+      const volValEl = document.getElementById("settingSoundVolumeVal");
+      if (!volEl) return;
+      const val = Math.max(0, Math.min(100, Number(volEl.value) || 0));
+      keypadSettings.soundVolume = val;
+      if (volValEl) volValEl.textContent = val + "%";
+    }
+
+    async function handleKeypadSettingChange(playPreview = false) {
+      const vibEl = document.getElementById("settingVibrateToggle");
+      const vibLevelEl = document.getElementById("settingVibrateLevel");
+      const sndEl = document.getElementById("settingSoundToggle");
+      const volEl = document.getElementById("settingSoundVolume");
+      const presetEl = document.getElementById("settingTonePreset");
+
+      keypadSettings.vibrate = vibEl ? vibEl.checked : true;
+      keypadSettings.vibrateLevel = vibLevelEl && VIBRATE_PROFILES[vibLevelEl.value] ? vibLevelEl.value : "medium";
+      keypadSettings.sound = sndEl ? sndEl.checked : true;
+      keypadSettings.soundVolume = volEl ? Math.max(0, Math.min(100, Number(volEl.value) || 0)) : 75;
+      keypadSettings.tonePreset = presetEl ? presetEl.value : "soft";
+
+      syncKeypadSettingsUI();
+
+      if (playPreview) {
+        KeypadFeedbackEngine.trigger("digit", false);
+      }
+
+      try {
+        await DBManager.setMeta("keypad_settings", { ...keypadSettings });
+        showToast("Pengaturan keypad disimpan.");
+      } catch (err) {
+        showToast("Pengaturan diterapkan untuk sesi ini.");
+      }
+    }
+
+    function testKeypadFeedback() {
+      KeypadFeedbackEngine.trigger("eq", false);
+      showToast("Uji getar & nada keypad dijalankan.");
+    }
+
+    /* =========================================================================
+       7. INDEXEDDB DATABASE ENGINE & SAFE MIGRATION
     ========================================================================= */
     const DB_NAME = "SimKelasJKN_DB";
     const DB_VERSION = 1;
@@ -2165,101 +3246,7 @@
     };
 
     /* =========================================================================
-       4. UI SETTINGS & TYPOGRAPHY PREFERENCES (OFFLINE PERSISTENT)
-    ========================================================================= */
-    const UI_PREFS_LS_KEY = "simkelas_ui_prefs_v1";
-    const FONT_FAMILY_MAP = {
-      default: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-      humanist: "'Segoe UI', 'Trebuchet MS', 'Helvetica Neue', Arial, sans-serif",
-      serif: "Georgia, 'Times New Roman', Times, serif",
-      mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
-    };
-    const FONT_SIZE_MAP = {
-      small: "14.4px",
-      normal: "16px",
-      large: "17.6px",
-      xlarge: "19.2px"
-    };
-
-    let currentUiPrefs = {
-      fontFamily: "default",
-      fontSize: "normal"
-    };
-
-    function applyTypographyPreferences(prefs) {
-      const familyKey = FONT_FAMILY_MAP[prefs.fontFamily] ? prefs.fontFamily : "default";
-      const sizeKey = FONT_SIZE_MAP[prefs.fontSize] ? prefs.fontSize : "normal";
-      currentUiPrefs = { fontFamily: familyKey, fontSize: sizeKey };
-
-      document.documentElement.style.setProperty("--font-family-base", FONT_FAMILY_MAP[familyKey]);
-      document.documentElement.style.fontSize = FONT_SIZE_MAP[sizeKey];
-
-      const selFamily = document.getElementById("settingFontFamily");
-      const selSize = document.getElementById("settingFontSize");
-      if (selFamily) selFamily.value = familyKey;
-      if (selSize) selSize.value = sizeKey;
-    }
-
-    async function loadTypographyPreferences() {
-      let loaded = null;
-      try {
-        const fromDb = await DBManager.getMeta("ui_preferences");
-        if (fromDb && typeof fromDb === "object") {
-          loaded = fromDb;
-        }
-      } catch (e) {}
-
-      if (!loaded) {
-        try {
-          const raw = localStorage.getItem(UI_PREFS_LS_KEY);
-          if (raw) loaded = JSON.parse(raw);
-        } catch (e) {}
-      }
-
-      applyTypographyPreferences(loaded || { fontFamily: "default", fontSize: "normal" });
-    }
-
-    async function persistTypographyPreferences(prefs) {
-      try {
-        localStorage.setItem(UI_PREFS_LS_KEY, JSON.stringify(prefs));
-      } catch (e) {}
-      try {
-        await DBManager.setMeta("ui_preferences", prefs);
-      } catch (e) {}
-    }
-
-    async function onTypographyPreferenceChange() {
-      const selFamily = document.getElementById("settingFontFamily");
-      const selSize = document.getElementById("settingFontSize");
-      const nextPrefs = {
-        fontFamily: selFamily ? selFamily.value : "default",
-        fontSize: selSize ? selSize.value : "normal"
-      };
-      applyTypographyPreferences(nextPrefs);
-      await persistTypographyPreferences(currentUiPrefs);
-      showToast("Pengaturan jenis dan ukuran huruf diterapkan.");
-    }
-
-    async function resetTypographySettings() {
-      const defaults = { fontFamily: "default", fontSize: "normal" };
-      applyTypographyPreferences(defaults);
-      await persistTypographyPreferences(defaults);
-      showToast("Pengaturan huruf dikembalikan ke standar awal.");
-    }
-
-    function openSettingsModal() {
-      applyTypographyPreferences(currentUiPrefs);
-      const modal = document.getElementById("settingsModal");
-      if (modal) modal.classList.add("open");
-    }
-
-    function closeSettingsModal() {
-      const modal = document.getElementById("settingsModal");
-      if (modal) modal.classList.remove("open");
-    }
-
-    /* =========================================================================
-       5. PURE LOCAL OFFLINE .XLSX (OPENXML) GENERATOR (ZERO CDN DEPENDENCY)
+       8. PURE LOCAL OFFLINE .XLSX (OPENXML) GENERATOR (ZERO CDN DEPENDENCY)
     ========================================================================= */
     const OfflineXlsxBuilder = (() => {
       const crcTable = new Uint32Array(256);
@@ -2449,145 +3436,494 @@
     })();
 
     /* =========================================================================
-       6. NAVIGATION & TAB MANAGEMENT
+       9. NAVIGATION & TAB MANAGEMENT
     ========================================================================= */
+    let activeTabId = "hitung";
     let lastCalculation = null;
 
     function switchTab(tabId) {
-      const validTabs = ["hitung", "audit", "regulasi", "riwayat"];
-      if (!validTabs.includes(tabId)) return;
+      const normalizedTab = tabId === "riwayat" ? "setting" : tabId;
+      const validTabs = ["hitung", "audit", "regulasi", "setting"];
+      if (!validTabs.includes(normalizedTab)) return;
+      activeTabId = normalizedTab;
 
       document.querySelectorAll(".tab-panel").forEach((panel) => {
         panel.classList.remove("active");
       });
       document.querySelectorAll(".bnav-item").forEach((btn) => {
-        const isActive = btn.dataset.tab === tabId;
+        const isActive = btn.dataset.tab === normalizedTab;
         btn.classList.toggle("active", isActive);
         btn.setAttribute("aria-selected", isActive ? "true" : "false");
       });
 
-      const targetPanel = document.getElementById("tab-" + tabId);
+      const targetPanel = document.getElementById("tab-" + normalizedTab);
       if (targetPanel) targetPanel.classList.add("active");
 
-      if (tabId === "riwayat") renderHistory();
-      if (tabId === "regulasi") renderRegulations();
+      if (normalizedTab === "setting") {
+        renderHistory();
+        updatePwaInstallUI();
+      }
+      if (normalizedTab === "regulasi") renderRegulations();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     /* =========================================================================
-       7. CALCULATOR & AUDIT ENGINE
+       10. CALCULATOR KEYPAD & MANDATORY SCENARIO GUARD ENGINE
     ========================================================================= */
-    function getSelectedScenario() {
-      const checked = document.querySelector('input[name="scenario"]:checked');
-      return checked ? checked.value : "k1_vip";
+    const calcState = {
+      scenario: null,
+      activeField: "inaK1",
+      values: {
+        inaK2: 0,
+        inaK1: 0,
+        realVip: 0,
+        inaRajal: 0,
+        realRajal: 0
+      },
+      expressions: {
+        inaK2: "0",
+        inaK1: "0",
+        realVip: "0",
+        inaRajal: "0",
+        realRajal: "0"
+      }
+    };
+
+    const FIELD_META = {
+      inaK2: "INA-CBG Kelas 2",
+      inaK1: "INA-CBG Kelas 1",
+      realVip: "Tarif Riil RS (VIP)",
+      inaRajal: "INA-CBG Rawat Jalan",
+      realRajal: "Tarif Poli Eksekutif"
+    };
+
+    const SCENARIO_SHORT_LABELS = {
+      k1_vip: "Kelas 1 → VIP",
+      k2_k1: "Kelas 2 → Kelas 1",
+      k2_vip: "Kelas 2 → VIP",
+      rajal: "Rajal → Eksekutif"
+    };
+
+    function ensureScenarioSelected() {
+      if (!calcState.scenario) {
+        openScenarioWarningModal();
+        return false;
+      }
+      return true;
     }
 
-    function onScenarioChange() {
-      const sc = getSelectedScenario();
-      document.querySelectorAll(".scenario-option").forEach((el) => el.classList.remove("selected"));
-      const activeCard = document.getElementById("opt_" + sc);
-      if (activeCard) activeCard.classList.add("selected");
+    function getVisibleFieldKeys() {
+      const sc = calcState.scenario;
+      if (!sc) return [];
+      if (sc === "k2_k1") return ["inaK2", "inaK1"];
+      if (sc === "k1_vip") return ["inaK1", "realVip"];
+      if (sc === "k2_vip") return ["inaK2", "inaK1", "realVip"];
+      if (sc === "rajal") return ["inaRajal", "realRajal"];
+      return ["inaK1", "realVip"];
+    }
 
-      const inpatientInputs = document.getElementById("inpatientInputs");
-      const outpatientInputs = document.getElementById("outpatientInputs");
-      const groupInaK2 = document.getElementById("groupInaK2");
-      const groupInaK1 = document.getElementById("groupInaK1");
-      const groupRealVip = document.getElementById("groupRealVip");
+    function evaluateSafeArithmetic(exprStr) {
+      const sanitized = String(exprStr || "0").replace(/\s+/g, "");
+      const tokens = sanitized.match(/\d+|[+\-*/]/g);
+      if (!tokens || tokens.length === 0) return 0;
 
-      if (sc === "rajal") {
-        inpatientInputs.style.display = "none";
-        outpatientInputs.style.display = "block";
-      } else {
-        inpatientInputs.style.display = "block";
-        outpatientInputs.style.display = "none";
-        groupInaK2.style.display = (sc === "k2_k1" || sc === "k2_vip") ? "block" : "none";
-        groupInaK1.style.display = "block";
-        groupRealVip.style.display = (sc === "k1_vip" || sc === "k2_vip") ? "block" : "none";
+      while (tokens.length > 0 && /^[+\-*/]$/.test(tokens[tokens.length - 1])) {
+        tokens.pop();
+      }
+      if (tokens.length === 0) return 0;
+
+      const pass1 = [Number(tokens[0]) || 0];
+      for (let i = 1; i < tokens.length; i += 2) {
+        const op = tokens[i];
+        const nextVal = Number(tokens[i + 1]) || 0;
+        if (op === "*") {
+          pass1[pass1.length - 1] = pass1[pass1.length - 1] * nextVal;
+        } else if (op === "/") {
+          pass1[pass1.length - 1] = nextVal === 0 ? 0 : pass1[pass1.length - 1] / nextVal;
+        } else {
+          pass1.push(op, nextVal);
+        }
       }
 
+      let result = pass1[0];
+      for (let i = 1; i < pass1.length; i += 2) {
+        const op = pass1[i];
+        const nextVal = pass1[i + 1];
+        if (op === "+") result += nextVal;
+        else if (op === "-") result -= nextVal;
+      }
+
+      if (!Number.isFinite(result) || result <= 0) return 0;
+      return Math.round(result);
+    }
+
+    function formatExpressionDisplay(exprStr) {
+      return String(exprStr || "0")
+        .replace(/\*/g, " × ")
+        .replace(/\//g, " ÷ ")
+        .replace(/\+/g, " + ")
+        .replace(/-/g, " − ")
+        .replace(/\d+/g, (num) => Number(num).toLocaleString("id-ID"));
+    }
+
+    function syncCalculatorDisplaySlots() {
+      const sc = calcState.scenario;
+      const slot1Card = document.getElementById("calcSlot1Card");
+      const slot2Card = document.getElementById("calcSlot2Card");
+      const slot3Card = document.getElementById("calcSlot3Card");
+
+      if (!sc) {
+        [slot1Card, slot2Card, slot3Card].forEach((card) => {
+          card.disabled = true;
+          card.classList.add("is-disabled");
+          card.classList.remove("active-slot");
+          card.setAttribute("aria-disabled", "true");
+        });
+
+        document.getElementById("calcSlot1Label").textContent = "Tarif Hak Kelas (Slot 1)";
+        document.getElementById("calcSlot1Sub").textContent = "Pilih skenario naik kelas";
+        document.getElementById("calcSlot1Value").textContent = "—";
+
+        document.getElementById("calcSlot2Label").textContent = "Tarif Tujuan / Riil (Slot 2)";
+        document.getElementById("calcSlot2Sub").textContent = "Pilih skenario naik kelas";
+        document.getElementById("calcSlot2Value").textContent = "—";
+
+        document.getElementById("calcSlot3Label").textContent = "Tarif Tambahan (Slot 3)";
+        document.getElementById("calcSlot3Sub").textContent = "Pilih skenario naik kelas";
+        document.getElementById("calcSlot3Value").textContent = "—";
+
+        document.getElementById("calcActiveFieldBadge").textContent = "Skenario Belum Dipilih";
+        document.getElementById("calcExpressionLine").textContent = "—";
+        return;
+      }
+
+      const keys = getVisibleFieldKeys();
+      if (!keys.includes(calcState.activeField)) {
+        calcState.activeField = keys[0];
+      }
+
+      slot1Card.disabled = false;
+      slot1Card.classList.remove("is-disabled");
+      slot1Card.setAttribute("aria-disabled", "false");
+
+      slot2Card.disabled = false;
+      slot2Card.classList.remove("is-disabled");
+      slot2Card.setAttribute("aria-disabled", "false");
+
+      if (sc === "k2_k1") {
+        document.getElementById("calcSlot1Label").textContent = "Tarif INA-CBG Kelas 2";
+        document.getElementById("calcSlot1Sub").textContent = "Hak peserta (BPJS)";
+        document.getElementById("calcSlot1Value").textContent = formatRupiah(calcState.values.inaK2);
+
+        document.getElementById("calcSlot2Label").textContent = "Tarif INA-CBG Kelas 1";
+        document.getElementById("calcSlot2Sub").textContent = "Paket kelas tujuan";
+        document.getElementById("calcSlot2Value").textContent = formatRupiah(calcState.values.inaK1);
+      } else if (sc === "k1_vip") {
+        document.getElementById("calcSlot1Label").textContent = "Tarif INA-CBG Kelas 1";
+        document.getElementById("calcSlot1Sub").textContent = "Hak peserta & dasar 75%";
+        document.getElementById("calcSlot1Value").textContent = formatRupiah(calcState.values.inaK1);
+
+        document.getElementById("calcSlot2Label").textContent = "Tarif Riil RS (VIP)";
+        document.getElementById("calcSlot2Sub").textContent = "Total tagihan episode";
+        document.getElementById("calcSlot2Value").textContent = formatRupiah(calcState.values.realVip);
+      } else if (sc === "k2_vip") {
+        document.getElementById("calcSlot1Label").textContent = "INA-CBG Kelas 2";
+        document.getElementById("calcSlot1Sub").textContent = "Hak peserta (BPJS)";
+        document.getElementById("calcSlot1Value").textContent = formatRupiah(calcState.values.inaK2);
+
+        document.getElementById("calcSlot2Label").textContent = "INA-CBG Kelas 1";
+        document.getElementById("calcSlot2Sub").textContent = "Dasar selisih & plafon 75%";
+        document.getElementById("calcSlot2Value").textContent = formatRupiah(calcState.values.inaK1);
+      } else if (sc === "rajal") {
+        document.getElementById("calcSlot1Label").textContent = "INA-CBG Rawat Jalan";
+        document.getElementById("calcSlot1Sub").textContent = "Dijamin BPJS Kesehatan";
+        document.getElementById("calcSlot1Value").textContent = formatRupiah(calcState.values.inaRajal);
+
+        document.getElementById("calcSlot2Label").textContent = "Tarif Poli Eksekutif";
+        document.getElementById("calcSlot2Sub").textContent = "Total paket poli eksekutif";
+        document.getElementById("calcSlot2Value").textContent = formatRupiah(calcState.values.realRajal);
+      }
+
+      if (sc === "k2_vip") {
+        slot3Card.disabled = false;
+        slot3Card.classList.remove("is-disabled");
+        slot3Card.setAttribute("aria-disabled", "false");
+        document.getElementById("calcSlot3Label").textContent = "Total Tarif Riil RS (VIP)";
+        document.getElementById("calcSlot3Sub").textContent = "Total tagihan episode rawat inap VIP";
+        document.getElementById("calcSlot3Value").textContent = formatRupiah(calcState.values.realVip);
+      } else {
+        slot3Card.disabled = true;
+        slot3Card.classList.add("is-disabled");
+        slot3Card.classList.remove("active-slot");
+        slot3Card.setAttribute("aria-disabled", "true");
+        document.getElementById("calcSlot3Label").textContent = "Tarif Tambahan (Slot 3)";
+        document.getElementById("calcSlot3Sub").textContent = "Tidak aktif pada skenario ini";
+        document.getElementById("calcSlot3Value").textContent = "—";
+      }
+
+      slot1Card.classList.toggle("active-slot", calcState.activeField === keys[0]);
+      slot2Card.classList.toggle("active-slot", calcState.activeField === keys[1]);
+      slot3Card.classList.toggle("active-slot", sc === "k2_vip" && calcState.activeField === "realVip");
+
+      document.getElementById("calcActiveFieldBadge").textContent = "Input: " + (FIELD_META[calcState.activeField] || "");
+      document.getElementById("calcExpressionLine").textContent = formatExpressionDisplay(calcState.expressions[calcState.activeField] || "0");
+    }
+
+    function selectCalcField(slotIndex) {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      const keys = getVisibleFieldKeys();
+      if (typeof slotIndex === "number" && keys[slotIndex]) {
+        KeypadFeedbackEngine.trigger("digit", false);
+        calcState.activeField = keys[slotIndex];
+        syncCalculatorDisplaySlots();
+      }
+    }
+
+    function cycleActiveCalcField() {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("op", false);
+      const keys = getVisibleFieldKeys();
+      const idx = keys.indexOf(calcState.activeField);
+      const nextIdx = (idx + 1) % keys.length;
+      calcState.activeField = keys[nextIdx];
+      syncCalculatorDisplaySlots();
+    }
+
+    function commitExpressionToActiveField(evalAndNormalize) {
+      const key = calcState.activeField;
+      const expr = calcState.expressions[key] || "0";
+      const val = evaluateSafeArithmetic(expr);
+      calcState.values[key] = val;
+      if (evalAndNormalize) {
+        calcState.expressions[key] = String(val);
+      }
+      recalculate();
+    }
+
+    function keypadPressDigit(digit) {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("digit", false);
+
+      const key = calcState.activeField;
+      let expr = calcState.expressions[key] || "0";
+      const lastNumMatch = expr.match(/(\d+)$/);
+
+      if (lastNumMatch) {
+        const currentDigits = lastNumMatch[1];
+        if (currentDigits.length >= 12) return;
+        if (currentDigits === "0") {
+          expr = expr.slice(0, -1) + digit;
+        } else {
+          expr += digit;
+        }
+      } else {
+        expr += digit;
+      }
+
+      calcState.expressions[key] = expr;
+      commitExpressionToActiveField(false);
+    }
+
+    function keypadPressThousands() {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("digit", false);
+
+      const key = calcState.activeField;
+      let expr = calcState.expressions[key] || "0";
+      const lastNumMatch = expr.match(/(\d+)$/);
+
+      if (!lastNumMatch || lastNumMatch[1] === "0") {
+        return;
+      }
+      if (lastNumMatch[1].length >= 10) return;
+
+      expr += "000";
+      calcState.expressions[key] = expr;
+      commitExpressionToActiveField(false);
+    }
+
+    function keypadPressOperator(op) {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("op", false);
+
+      const key = calcState.activeField;
+      let expr = calcState.expressions[key] || "0";
+      if (/[+\-*/]$/.test(expr)) {
+        expr = expr.slice(0, -1) + op;
+      } else {
+        expr += op;
+      }
+      calcState.expressions[key] = expr;
+      syncCalculatorDisplaySlots();
+    }
+
+    function keypadBackspace() {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("op", false);
+
+      const key = calcState.activeField;
+      let expr = calcState.expressions[key] || "0";
+      if (expr.length <= 1) {
+        expr = "0";
+      } else {
+        expr = expr.slice(0, -1);
+        if (!expr) expr = "0";
+      }
+      calcState.expressions[key] = expr;
+      commitExpressionToActiveField(false);
+    }
+
+    function keypadClearField() {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("op", false);
+
+      const key = calcState.activeField;
+      calcState.expressions[key] = "0";
+      calcState.values[key] = 0;
+      recalculate();
+    }
+
+    function keypadEvaluate() {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      KeypadFeedbackEngine.trigger("eq", false);
+
+      commitExpressionToActiveField(true);
+      const keys = getVisibleFieldKeys();
+      const idx = keys.indexOf(calcState.activeField);
+      if (idx >= 0 && idx < keys.length - 1) {
+        calcState.activeField = keys[idx + 1];
+        syncCalculatorDisplaySlots();
+      }
+    }
+
+    /* =========================================================================
+       11. CUSTOM SCENARIO DROPDOWN MODAL SYNC
+    ========================================================================= */
+    function openScenarioModal() {
+      const modal = document.getElementById("scenarioPickerModal");
+      const triggerBtn = document.getElementById("scenarioDropdownBtn");
+      if (!modal) return;
+      modal.classList.add("open");
+      if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function closeScenarioModal() {
+      const modal = document.getElementById("scenarioPickerModal");
+      const triggerBtn = document.getElementById("scenarioDropdownBtn");
+      if (!modal) return;
+      modal.classList.remove("open");
+      if (triggerBtn) triggerBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function selectScenarioFromModal(sc) {
+      KeypadFeedbackEngine.trigger("digit", false);
+      setScenarioFromCode(sc, true);
+      closeScenarioModal();
+    }
+
+    function setScenarioFromCode(sc, moveToFirstField = true) {
+      const valid = ["k2_k1", "k1_vip", "k2_vip", "rajal"];
+      calcState.scenario = valid.includes(sc) ? sc : null;
+
+      const dropdownLabel = document.getElementById("scenarioDropdownLabel");
+      if (dropdownLabel) {
+        dropdownLabel.textContent = calcState.scenario
+          ? (SCENARIO_SHORT_LABELS[calcState.scenario] || "Pilih Skenario Naik Kelas")
+          : "Pilih Skenario Naik Kelas";
+      }
+
+      document.querySelectorAll("#scenarioPickerModal .scenario-option-btn").forEach((btn) => {
+        btn.classList.toggle("selected", Boolean(calcState.scenario) && btn.dataset.scenario === calcState.scenario);
+      });
+
+      if (moveToFirstField && calcState.scenario) {
+        const keys = getVisibleFieldKeys();
+        calcState.activeField = keys[0];
+      }
       recalculate();
     }
 
     function resetCalculatorForm() {
-      document.getElementById("patientName").value = "";
-      document.getElementById("hospitalClass").value = "";
-      document.getElementById("memberSegment").value = "allowed_ppu";
-      document.getElementById("upgradeTrigger").value = "aps";
-      document.getElementById("payerType").value = "self";
-      document.getElementById("inaK2").value = "0";
-      document.getElementById("inaK1").value = "0";
-      document.getElementById("realVip").value = "0";
-      document.getElementById("inaRajal").value = "0";
-      document.getElementById("realRajal").value = "0";
-      document.getElementById("cobLimit").value = "0";
-      document.querySelector('input[name="scenario"][value="k1_vip"]').checked = true;
-      onScenarioChange();
-      showToast("Formulir kalkulator diatur ulang ke 0.");
+      KeypadFeedbackEngine.trigger("op", false);
+      Object.keys(calcState.values).forEach((k) => {
+        calcState.values[k] = 0;
+        calcState.expressions[k] = "0";
+      });
+
+      setScenarioFromCode(null, true);
+      showToast("Kalkulator diatur ulang. Silakan pilih skenario naik kelas.");
     }
 
+    /* =========================================================================
+       12. CORE CALCULATION & AUDIT ENGINE
+    ========================================================================= */
     function recalculate() {
-      const segment = document.getElementById("memberSegment").value;
-      const trigger = document.getElementById("upgradeTrigger").value;
-      const scenario = getSelectedScenario();
-      const payerType = document.getElementById("payerType").value;
+      const segment = "allowed_ppu";
+      const trigger = "aps";
+      const scenario = calcState.scenario;
+      const payerType = "self";
+      const cobLimit = 0;
 
-      document.getElementById("groupCobLimit").style.display =
-        (payerType === "cob" || payerType === "employer") ? "block" : "none";
+      syncCalculatorDisplaySlots();
 
-      const isBlockedSegment = segment.startsWith("blocked_");
-      const isFullRoom = trigger === "full_room";
-
-      const eligAlert = document.getElementById("eligibilityAlert");
-      if (isBlockedSegment) {
-        const reasonMap = {
-          blocked_pbi: "Peserta PBI Jaminan Kesehatan dilarang naik kelas perawatan (Pasal 51 ayat 3 huruf a Perpres 59/2024).",
-          blocked_k3: "Peserta PBPU (Mandiri) dan BP dengan hak Kelas 3 tidak diperkenankan naik kelas perawatan (Pasal 51 ayat 3 huruf b & c Perpres 59/2024).",
-          blocked_phk: "Peserta PPU terdampak PHK beserta keluarga (jaminan 6 bulan) tidak diperkenankan naik kelas perawatan (Pasal 51 ayat 3 huruf d Perpres 59/2024).",
-          blocked_pemda: "Peserta yang didaftarkan oleh Pemerintah Daerah tidak diperkenankan naik kelas perawatan (Pasal 51 ayat 3 huruf e Perpres 59/2024)."
-        };
-        eligAlert.innerHTML = `
-          <div class="alert alert-danger">
-            <span class="alert-title">TIDAK DIPERKENANKAN NAIK KELAS PERAWATAN</span>
-            ${reasonMap[segment]} Jika tetap memilih kamar lebih tinggi, seluruh biaya perawatan gugur dari penjaminan JKN dan menjadi tagihan pasien umum penuh.
-          </div>`;
-      } else if (isFullRoom) {
-        eligAlert.innerHTML = `
-          <div class="alert alert-success">
-            <span class="alert-title">BEBAS SELISIH BIAYA (KAMAR SESUAI HAK PENUH)</span>
-            Apabila ruang perawatan sesuai hak peserta penuh dan RS menitipkan pasien di kelas satu tingkat lebih tinggi (maksimal 3 hari), peserta <strong>tidak dikenakan selisih biaya</strong>.
-          </div>`;
-      } else {
-        eligAlert.innerHTML = "";
-      }
-
-      const inaK2 = parseRupiah(document.getElementById("inaK2").value);
-      const inaK1 = parseRupiah(document.getElementById("inaK1").value);
-      const realVip = parseRupiah(document.getElementById("realVip").value);
-      const inaRajal = parseRupiah(document.getElementById("inaRajal").value);
-      const realRajal = parseRupiah(document.getElementById("realRajal").value);
-      const cobLimit = (payerType === "cob" || payerType === "employer")
-        ? parseRupiah(document.getElementById("cobLimit").value)
-        : 0;
+      const inaK2 = calcState.values.inaK2;
+      const inaK1 = calcState.values.inaK1;
+      const realVip = calcState.values.realVip;
+      const inaRajal = calcState.values.inaRajal;
+      const realRajal = calcState.values.realRajal;
 
       let bpjsCovered = 0;
       let rawDiff = 0;
       let legalMaxCap = 0;
       let legalDiff = 0;
       let absorbedByHospital = 0;
-      let scenarioLabel = "";
-      let statusText = "Menunggu Input Tarif";
-      let statusBlocked = false;
+      let scenarioLabel = "Skenario naik kelas belum dipilih";
+      let statusText = scenario ? "Menunggu Input Tarif" : "Pilih Skenario";
       let auditRows = [];
 
-      const hasAnyTariff = (scenario === "rajal")
-        ? (inaRajal > 0 || realRajal > 0)
-        : (inaK2 > 0 || inaK1 > 0 || realVip > 0);
+      const hasAnyTariff = Boolean(scenario) && (
+        (scenario === "rajal")
+          ? (inaRajal > 0 || realRajal > 0)
+          : (inaK2 > 0 || inaK1 > 0 || realVip > 0)
+      );
 
-      if (hasAnyTariff) {
+      if (scenario && hasAnyTariff) {
         statusText = "Sesuai Selisih Riil";
       }
 
-      if (scenario === "k2_k1") {
+      if (!scenario) {
+        auditRows = [
+          {
+            label: "Skenario Naik Kelas Belum Dipilih",
+            note: "Tekan tombol Pilih Skenario Naik Kelas pada tab Hitung untuk memulai perhitungan",
+            val: 0
+          }
+        ];
+      } else if (scenario === "k2_k1") {
         scenarioLabel = "Hak Kelas 2 naik ke Kelas 1 (Pasal 48 ayat 3 huruf b)";
         bpjsCovered = inaK2;
         rawDiff = Math.max(0, inaK1 - inaK2);
@@ -2698,35 +4034,25 @@
         }
       }
 
-      if (isBlockedSegment) {
-        legalDiff = 0;
-        absorbedByHospital = 0;
-        statusText = "Dilarang Naik Kelas (Perpres 59/2024)";
-        statusBlocked = true;
-      } else if (isFullRoom) {
-        legalDiff = 0;
-        absorbedByHospital = 0;
-        statusText = "Bebas Biaya (Kamar Hak Penuh)";
-      }
-
-      const cobCovered = (!isBlockedSegment && !isFullRoom) ? Math.min(legalDiff, cobLimit) : 0;
+      const cobCovered = Math.min(legalDiff, cobLimit);
       const patientNet = Math.max(0, legalDiff - cobCovered);
 
-      document.getElementById("calcHeroTotal").textContent = isBlockedSegment ? "Tidak Berlaku (Non-JKN)" : formatRupiah(legalDiff);
-      document.getElementById("calcHeroSub").textContent = "Skenario: " + scenarioLabel;
+      // Update Layar Hasil Kalkulator
+      document.getElementById("calcHeroTotal").textContent = formatRupiah(legalDiff);
+      document.getElementById("calcHeroSub").textContent = scenario
+        ? scenarioLabel
+        : "Silakan pilih skenario naik kelas terlebih dahulu";
       const badge = document.getElementById("calcHeroBadge");
       badge.textContent = statusText;
-      badge.className = "hero-status" + (statusBlocked ? " blocked" : "");
+      badge.className = scenario ? "calc-status-pill" : "calc-status-pill pending-scenario";
 
-      document.getElementById("calcHeroBpjs").textContent = formatRupiah(bpjsCovered);
-      document.getElementById("calcHeroCob").textContent = formatRupiah(cobCovered);
-      document.getElementById("calcHeroPatient").textContent = isBlockedSegment ? "Pasien Umum" : formatRupiah(patientNet);
       document.getElementById("calcCapChip").textContent = "Plafon: " + formatRupiah(legalMaxCap);
 
-      const patientNameVal = document.getElementById("patientName").value.trim() || "Belum diisi";
-      const hospitalClassVal = document.getElementById("hospitalClass").value.trim() || "-";
-      const segmentTextVal = document.getElementById("memberSegment").selectedOptions[0].text;
-      const triggerTextVal = document.getElementById("upgradeTrigger").selectedOptions[0].text;
+      // Update Tab Audit
+      const patientNameVal = "Peserta JKN";
+      const hospitalClassVal = "-";
+      const segmentTextVal = "Peserta JKN Aktif (Hak Kelas 1 atau 2)";
+      const triggerTextVal = "Atas Permintaan Sendiri (APS)";
 
       document.getElementById("auditStatusChip").textContent = statusText;
       document.getElementById("auditMetaPatient").textContent = patientNameVal;
@@ -2734,14 +4060,12 @@
       document.getElementById("auditMetaSegment").textContent = segmentTextVal;
       document.getElementById("auditMetaTrigger").textContent = triggerTextVal;
       document.getElementById("auditMetaScenario").textContent = scenarioLabel;
-      document.getElementById("auditMetaAmounts").textContent = isBlockedSegment
-        ? "Non-JKN / Pasien Umum"
-        : `${formatRupiah(legalDiff)} / ${formatRupiah(patientNet)}`;
+      document.getElementById("auditMetaAmounts").textContent = `${formatRupiah(legalDiff)} / ${formatRupiah(patientNet)}`;
 
       document.getElementById("resCapRatio").textContent = "Batas Plafon Hukum: " + formatRupiah(legalMaxCap);
       document.getElementById("lblBpjs").textContent = formatRupiah(bpjsCovered);
       document.getElementById("lblCob").textContent = formatRupiah(cobCovered);
-      document.getElementById("lblPatient").textContent = isBlockedSegment ? "Pasien Umum" : formatRupiah(patientNet);
+      document.getElementById("lblPatient").textContent = formatRupiah(patientNet);
       document.getElementById("lblAbsorbed").textContent = formatRupiah(absorbedByHospital);
 
       const rawEpisode = bpjsCovered + cobCovered + patientNet + absorbedByHospital;
@@ -2758,7 +4082,7 @@
       }
 
       const overAlert = document.getElementById("overchargeAlert");
-      if (!isBlockedSegment && !isFullRoom && absorbedByHospital > 0) {
+      if (absorbedByHospital > 0) {
         overAlert.innerHTML = `
           <div class="alert alert-warning">
             <span class="alert-title">Deteksi Selisih di Atas Plafon Hukum: ${formatRupiah(absorbedByHospital)}</span>
@@ -2780,14 +4104,14 @@
 
       lastCalculation = {
         timestamp: new Date().toLocaleString("id-ID"),
-        patientName: document.getElementById("patientName").value.trim() || "Peserta JKN",
-        hospitalClass: document.getElementById("hospitalClass").value.trim() || "-",
+        patientName: patientNameVal,
+        hospitalClass: hospitalClassVal,
         segment,
         segmentText: segmentTextVal,
         trigger,
         triggerText: triggerTextVal,
         payerType,
-        inputs: { inaK2, inaK1, realVip, inaRajal, realRajal, cobLimit },
+        inputs: { inaK2, inaK1, realVip, inaRajal, realRajal, cobLimit: 0 },
         scenario,
         scenarioLabel,
         bpjsCovered,
@@ -2807,7 +4131,66 @@
     }
 
     /* =========================================================================
-       8. HISTORY MANAGEMENT (INDEXEDDB)
+       13. KEYBOARD SUPPORT FOR DESKTOP CALCULATOR & MODALS
+    ========================================================================= */
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        const infoModal = document.getElementById("appInfoModal");
+        const guideModal = document.getElementById("installGuideModal");
+        const warnModal = document.getElementById("scenarioWarningModal");
+        const scenarioModal = document.getElementById("scenarioPickerModal");
+        const regModal = document.getElementById("regDetailModal");
+        if (infoModal && infoModal.classList.contains("open")) {
+          event.preventDefault();
+          closeAppInfoModal();
+          return;
+        }
+        if (guideModal && guideModal.classList.contains("open")) {
+          event.preventDefault();
+          closeInstallGuideModal();
+          return;
+        }
+        if (warnModal && warnModal.classList.contains("open")) {
+          event.preventDefault();
+          closeScenarioWarningModal();
+          return;
+        }
+        if (scenarioModal && scenarioModal.classList.contains("open")) {
+          event.preventDefault();
+          closeScenarioModal();
+          return;
+        }
+        if (regModal && regModal.classList.contains("open")) {
+          event.preventDefault();
+          closeRegDetailModal();
+          return;
+        }
+      }
+
+      if (activeTabId !== "hitung") return;
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      if (/^[0-9]$/.test(event.key)) {
+        event.preventDefault();
+        keypadPressDigit(event.key);
+      } else if (event.key === "+" || event.key === "-" || event.key === "*" || event.key === "/") {
+        event.preventDefault();
+        keypadPressOperator(event.key);
+      } else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        keypadEvaluate();
+      } else if (event.key === "Backspace") {
+        event.preventDefault();
+        keypadBackspace();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        keypadClearField();
+      }
+    });
+
+    /* =========================================================================
+       14. HISTORY MANAGEMENT (INDEXEDDB)
     ========================================================================= */
     async function updateHistoryCount() {
       try {
@@ -2819,8 +4202,13 @@
     }
 
     async function saveToHistory() {
+      if (!ensureScenarioSelected()) {
+        KeypadFeedbackEngine.trigger("warn", false);
+        return;
+      }
+      commitExpressionToActiveField(true);
       if (!lastCalculation) return;
-      if (!lastCalculation.hasAnyTariff && !lastCalculation.segment.startsWith("blocked_")) {
+      if (!lastCalculation.hasAnyTariff) {
         showToast("Masukkan nominal tarif terlebih dahulu sebelum menyimpan ke riwayat.");
         return;
       }
@@ -2841,6 +4229,7 @@
 
     async function renderHistory() {
       const box = document.getElementById("historyContainer");
+      if (!box) return;
       const query = (document.getElementById("histSearchInput").value || "").trim().toLowerCase();
       const filterSc = document.getElementById("histScenarioFilter").value;
 
@@ -2859,7 +4248,7 @@
           box.innerHTML = `
             <div class="empty-state">
               <div class="empty-state-title">Belum Ada Data Riwayat Simulasi</div>
-              <p class="empty-state-desc">Database lokal masih kosong. Lakukan perhitungan pada tab Hitung lalu tekan <strong>"+ Simpan ke Riwayat"</strong> untuk menyimpan arsip secara offline.</p>
+              <p class="empty-state-desc">Database lokal masih kosong. Lakukan perhitungan pada tab Hitung lalu tekan <strong>"+ Simpan Riwayat"</strong> untuk menyimpan arsip secara offline.</p>
               <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('hitung')">Mulai Hitung Sekarang</button>
             </div>`;
           return;
@@ -2891,12 +4280,12 @@
               <tbody>
                 ${filtered.map((item) => `
                   <tr>
-                    <td style="font-size:0.75rem; white-space:nowrap;">${escapeHtml(item.timestamp)}</td>
+                    <td style="font-size:12px; white-space:nowrap;">${escapeHtml(item.timestamp)}</td>
                     <td><strong>${escapeHtml(item.patientName)}</strong><br><span class="formula-note">${escapeHtml(item.hospitalClass)}</span></td>
-                    <td style="font-size:0.75rem;">${escapeHtml(item.scenarioLabel)}<br><span class="legal-chip" style="margin-top:3px; display:inline-block;">${escapeHtml(item.statusText)}</span></td>
-                    <td class="mono" style="font-size:0.75rem; white-space:nowrap;">${formatRupiah(item.bpjsCovered)}</td>
-                    <td class="mono" style="font-size:0.75rem; font-weight:700; color:#042F2E; white-space:nowrap;">${formatRupiah(item.legalDiff)}</td>
-                    <td class="mono" style="font-size:0.75rem; white-space:nowrap;">${formatRupiah(item.patientNet)}</td>
+                    <td style="font-size:12px;">${escapeHtml(item.scenarioLabel)}<br><span class="legal-chip" style="margin-top:3px; display:inline-block;">${escapeHtml(item.statusText)}</span></td>
+                    <td class="mono" style="font-size:12px; white-space:nowrap;">${formatRupiah(item.bpjsCovered)}</td>
+                    <td class="mono" style="font-size:12px; font-weight:700; color:#042F2E; white-space:nowrap;">${formatRupiah(item.legalDiff)}</td>
+                    <td class="mono" style="font-size:12px; white-space:nowrap;">${formatRupiah(item.patientNet)}</td>
                     <td style="white-space:nowrap;">
                       <div style="display:flex; gap:5px;">
                         <button type="button" class="btn btn-outline btn-sm" onclick="loadHistoryItem('${escapeHtml(item.id)}', 'hitung')">Muat</button>
@@ -2921,25 +4310,16 @@
           showToast("Data riwayat tidak ditemukan.");
           return;
         }
-        document.getElementById("patientName").value = item.patientName === "Peserta JKN" ? "" : (item.patientName || "");
-        document.getElementById("hospitalClass").value = item.hospitalClass === "-" ? "" : (item.hospitalClass || "");
-        if (item.segment) document.getElementById("memberSegment").value = item.segment;
-        if (item.trigger) document.getElementById("upgradeTrigger").value = item.trigger;
-        if (item.payerType) document.getElementById("payerType").value = item.payerType;
 
         if (item.inputs) {
-          document.getElementById("inaK2").value = (item.inputs.inaK2 || 0).toLocaleString("id-ID");
-          document.getElementById("inaK1").value = (item.inputs.inaK1 || 0).toLocaleString("id-ID");
-          document.getElementById("realVip").value = (item.inputs.realVip || 0).toLocaleString("id-ID");
-          document.getElementById("inaRajal").value = (item.inputs.inaRajal || 0).toLocaleString("id-ID");
-          document.getElementById("realRajal").value = (item.inputs.realRajal || 0).toLocaleString("id-ID");
-          document.getElementById("cobLimit").value = (item.inputs.cobLimit || 0).toLocaleString("id-ID");
+          ["inaK2", "inaK1", "realVip", "inaRajal", "realRajal"].forEach((k) => {
+            const val = Number(item.inputs[k]) || 0;
+            calcState.values[k] = val;
+            calcState.expressions[k] = String(val);
+          });
         }
 
-        const radio = document.querySelector(`input[name="scenario"][value="${item.scenario}"]`);
-        if (radio) radio.checked = true;
-
-        onScenarioChange();
+        setScenarioFromCode(item.scenario || "k1_vip", true);
         switchTab(targetTab || "hitung");
         showToast("Data simulasi dimuat kembali.");
       } catch (err) {
@@ -2976,7 +4356,7 @@
     }
 
     /* =========================================================================
-       9. EXCEL EXPORT (100% OFFLINE LOCAL BUILDER)
+       15. EXCEL EXPORT (100% OFFLINE LOCAL BUILDER)
     ========================================================================= */
     function writeExcelWorkbook(aoaRows, sheetName, fileName) {
       OfflineXlsxBuilder.downloadAoA(aoaRows, sheetName, fileName);
@@ -3038,7 +4418,7 @@
     }
 
     /* =========================================================================
-       10. LOCAL REGULATION REPOSITORY (INDEXEDDB — NO FABRICATED REGULATIONS)
+       16. LOCAL REGULATION REPOSITORY (INDEXEDDB — NO FABRICATED REGULATIONS)
     ========================================================================= */
     function toggleRegForm(show, reset = true) {
       const box = document.getElementById("regFormContainer");
@@ -3133,10 +4513,10 @@
             <span class="legal-chip">${escapeHtml(reg.regYear)}</span>
             ${reg.regArticles ? `<span class="legal-chip">${escapeHtml(reg.regArticles)}</span>` : ""}
           </div>
-          <h4 style="font-size:0.9375rem; color:var(--primary-dark); margin-bottom:10px;">${escapeHtml(reg.regTitle)}</h4>
-          <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:8px; padding:12px; white-space:pre-wrap; font-size:0.8125rem; color:var(--text-main);">${escapeHtml(reg.regContent)}</div>
-          ${reg.regSourceNote ? `<p style="margin-top:10px; font-size:0.75rem; color:var(--text-muted);"><strong>Sumber Dokumen:</strong> ${escapeHtml(reg.regSourceNote)}</p>` : ""}
-          <p style="margin-top:6px; font-size:0.71875rem; color:var(--text-muted);">Terakhir diperbarui lokal: ${new Date(reg.updatedAt || Date.now()).toLocaleString("id-ID")}</p>
+          <h4 style="font-size:15px; color:var(--primary-dark); margin-bottom:10px;">${escapeHtml(reg.regTitle)}</h4>
+          <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:8px; padding:12px; white-space:pre-wrap; font-size:13px; color:var(--text-main);">${escapeHtml(reg.regContent)}</div>
+          ${reg.regSourceNote ? `<p style="margin-top:10px; font-size:12px; color:var(--text-muted);"><strong>Sumber Dokumen:</strong> ${escapeHtml(reg.regSourceNote)}</p>` : ""}
+          <p style="margin-top:6px; font-size:11.5px; color:var(--text-muted);">Terakhir diperbarui lokal: ${new Date(reg.updatedAt || Date.now()).toLocaleString("id-ID")}</p>
         `;
         document.getElementById("regDetailModal").classList.add("open");
       } catch (err) {
@@ -3272,15 +4652,8 @@
     }
 
     /* =========================================================================
-       11. KEYBOARD SHORTCUTS, SERVICE WORKER & APP INITIALIZATION
+       17. SERVICE WORKER REGISTRATION & APP INITIALIZATION
     ========================================================================= */
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        closeSettingsModal();
-        closeRegDetailModal();
-      }
-    });
-
     window.addEventListener("beforeprint", () => {
       document.getElementById("printTimestamp").textContent = new Date().toLocaleString("id-ID");
     });
@@ -3309,16 +4682,18 @@
 
     (async function initApp() {
       const splashStart = Date.now();
-      onScenarioChange();
+      bindTactileKeypadEvents();
+      setScenarioFromCode(null, true);
+      syncKeypadSettingsUI();
+      updatePwaInstallUI();
 
       try {
         await DBManager.open();
         await DBManager.migrateLegacyLocalStorage();
-        await loadTypographyPreferences();
+        await loadKeypadSettingsFromDB();
         await updateHistoryCount();
         await renderRegulations();
       } catch (err) {
-        await loadTypographyPreferences();
         const banner = document.getElementById("dbErrorBanner");
         banner.style.display = "block";
         banner.innerHTML = `
