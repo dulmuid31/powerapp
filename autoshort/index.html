@@ -4,10 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0f766e" />
-  <meta name="description" content="Aplikasi PWA Offline untuk mengurutkan blok transaksi pasien pada file Excel (.xlsx) berdasarkan tanggal transaksi tanpa merubah format sumber." />
-  <title>Urut Transaksi Excel — PWA Offline</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+  <meta name="description" content="Aplikasi PWA Offline untuk mengurutkan blok transaksi pasien pada file Excel (.xlsx) berdasarkan tanggal transaksi dan menambah rumus =SUM di Kolom K tanpa merubah format sumber." />
+  <title>Urut Transaksi Excel — PWA Offline v5</title>
   <style>
     :root {
       --bg: #f4f7f6;
@@ -31,13 +29,7 @@
       --radius-sm: 8px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -46,72 +38,32 @@
       min-height: 100vh;
       padding-bottom: 48px;
     }
-
     header {
       background: var(--primary);
       color: #ffffff;
-      padding: 18px 24px;
+      padding: 16px 20px;
       box-shadow: 0 2px 10px rgba(15, 118, 110, 0.2);
       position: sticky;
       top: 0;
       z-index: 30;
     }
-
     .header-inner {
       max-width: 1180px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 40px; height: 40px; border-radius: 10px;
       background: rgba(255, 255, 255, 0.16);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      display: grid; place-items: center; flex-shrink: 0;
     }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.8rem;
-      opacity: 0.9;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-offline {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .brand h1 { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 0.78rem; opacity: 0.92; }
     .btn-install {
       display: none;
       background: #ffffff;
@@ -123,403 +75,140 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     main {
       max-width: 1180px;
-      margin: 24px auto 0;
-      padding: 0 16px;
+      margin: 20px auto 0;
+      padding: 0 14px;
       display: grid;
-      gap: 20px;
+      gap: 18px;
     }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 20px 24px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
     }
-
+    .content-uri-banner {
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      color: #78350f;
+      box-shadow: var(--shadow);
+    }
+    .content-uri-banner h2 { font-size: 0.95rem; font-weight: 800; color: #92400e; margin-bottom: 6px; }
+    .content-uri-banner p { font-size: 0.84rem; margin-bottom: 10px; }
+    .uri-copy-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #ffffff; border: 1px solid #fcd34d;
+      border-radius: var(--radius-sm); padding: 8px 10px; flex-wrap: wrap;
+    }
+    .uri-copy-box code { flex: 1; font-size: 0.8rem; color: #0f172a; word-break: break-all; user-select: all; }
     .card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      font-size: 1rem; font-weight: 700; margin-bottom: 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-
-    .card-subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    /* Dropzone */
+    .card-subtitle { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; }
     .dropzone {
-      border: 2px dashed #94a3b8;
-      border-radius: var(--radius-md);
-      background: var(--surface-alt);
-      padding: 32px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      display: block;
+      border: 2px dashed #94a3b8; border-radius: var(--radius-md);
+      background: var(--surface-alt); padding: 28px 16px;
+      text-align: center; cursor: pointer; display: block;
     }
-
-    .dropzone:hover,
-    .dropzone.dragover {
-      border-color: var(--primary);
-      background: #f0fdfa;
-    }
-
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #f0fdfa; }
     .dropzone-icon {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 12px;
-      border-radius: 12px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      display: grid;
-      place-items: center;
+      width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 12px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center;
     }
-
-    .dropzone h2 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .dropzone p {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
+    .dropzone h2 { font-size: 0.98rem; font-weight: 700; margin-bottom: 4px; }
+    .dropzone p { font-size: 0.82rem; color: var(--text-muted); }
     .file-pill {
-      margin-top: 14px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--primary-soft);
-      color: var(--primary-text);
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      font-weight: 600;
+      margin-top: 12px; display: none; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--primary-soft); color: var(--primary-text);
+      padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600;
     }
-
-    /* Controls Grid */
     .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin-bottom: 16px;
     }
-
     .control-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 14px;
     }
-
     .control-label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 8px;
+      display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px;
     }
-
     select, input[type="text"] {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: var(--radius-sm);
-      font-family: inherit;
-      font-size: 0.9rem;
-      background: #ffffff;
-      color: var(--text);
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm); font-family: inherit; font-size: 0.88rem;
+      background: #ffffff; color: var(--text);
     }
-
-    select:focus, input[type="text"]:focus {
-      outline: 2px solid var(--primary);
-      border-color: var(--primary);
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding-top: 4px;
-    }
-
-    .toggle-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    /* Sheet Selector List */
-    .sheet-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .sheet-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
+    .toggle-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 600; padding-top: 4px; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
+    .sheet-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .sheet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .sheet-item {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #ffffff;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; background: #ffffff;
     }
-
-    .sheet-item.disabled {
-      background: #f8fafc;
-      opacity: 0.72;
-    }
-
-    .sheet-item input[type="checkbox"] {
-      margin-top: 3px;
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-    }
-
-    .sheet-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .sheet-name {
-      font-size: 0.9rem;
-      font-weight: 700;
-      word-break: break-word;
-    }
-
-    .sheet-info {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-top: 4px;
-    }
-
-    .tag-ok {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
-
-    .tag-warn {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    /* Buttons */
-    .btn-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
+    .sheet-item.disabled { background: #f8fafc; opacity: 0.72; }
+    .sheet-item input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); }
+    .sheet-meta { flex: 1; min-width: 0; }
+    .sheet-name { font-size: 0.9rem; font-weight: 700; word-break: break-word; }
+    .sheet-info { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .btn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn {
-      border: none;
-      border-radius: var(--radius-sm);
-      padding: 11px 18px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.15s ease, transform 0.05s ease;
+      border: none; border-radius: var(--radius-sm); padding: 10px 16px;
+      font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
     }
-
-    .btn:active {
-      transform: translateY(1px);
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-warn { background: #d97706; color: #ffffff; padding: 8px 12px; font-size: 0.8rem; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); padding: 7px 11px; font-size: 0.78rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 13px; }
+    .kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+    .kpi-value { font-size: 1.05rem; font-weight: 800; color: var(--primary-text); margin-top: 2px; word-break: break-word; }
+    .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); max-height: 500px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    thead th {
+      position: sticky; top: 0; background: #0f766e; color: #ffffff;
+      text-align: left; padding: 9px 11px; font-weight: 700; white-space: nowrap; z-index: 5;
     }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
+    tbody td { padding: 8px 11px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tfoot td {
+      position: sticky; bottom: 0; background: var(--primary-soft); color: var(--primary-text);
+      padding: 9px 11px; font-weight: 800; border-top: 2px solid var(--primary); z-index: 4;
     }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .center { text-align: center; }
+    .comp-pill {
+      display: inline-block; background: var(--accent-soft); color: #0369a1;
+      font-size: 0.74rem; padding: 2px 6px; border-radius: 6px; margin: 2px 4px 2px 0;
     }
-
-    .btn-primary:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-      padding: 7px 12px;
+    .formula-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #ffffff;
+      border: 1px solid #99f6e4;
+      color: var(--primary-text);
+      padding: 1px 6px;
+      border-radius: 5px;
       font-size: 0.8rem;
     }
-
-    .btn-secondary:hover {
-      background: #cbd5e1;
-    }
-
-    /* KPI Summary Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .kpi-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-    }
-
-    .kpi-label {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .kpi-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary-text);
-      margin-top: 2px;
-    }
-
-    /* Table */
-    .table-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      max-height: 520px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      background: #0f766e;
-      color: #ffffff;
-      text-align: left;
-      padding: 10px 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      z-index: 5;
-    }
-
-    tbody td {
-      padding: 9px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      vertical-align: top;
-    }
-
-    tbody tr:nth-child(even) {
-      background: #f8fafc;
-    }
-
-    tbody tr:hover {
-      background: #f0fdfa;
-    }
-
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .center {
-      text-align: center;
-    }
-
-    .comp-pill {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: #0369a1;
-      font-size: 0.75rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin: 2px 4px 2px 0;
-    }
-
-    .alert {
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      margin-top: 14px;
-      display: none;
-      line-height: 1.55;
-    }
-
-    .alert-info {
-      background: var(--accent-soft);
-      color: #075985;
-      border: 1px solid #bae6fd;
-    }
-
-    .alert-error {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-    }
-
-    .alert ul, .alert ol {
-      margin: 6px 0 0 18px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .alert { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.84rem; margin-top: 12px; display: none; line-height: 1.5; }
+    .alert-info { background: var(--accent-soft); color: #075985; border: 1px solid #bae6fd; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert ul, .alert ol { margin: 6px 0 0 18px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -529,73 +218,67 @@
         <div class="brand-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-            <path d="M3 9h18"></path>
-            <path d="M9 21V9"></path>
-            <path d="m14 13 2 2 4-4"></path>
+            <path d="M3 9h18"></path><path d="M9 21V9"></path><path d="m14 13 2 2 4-4"></path>
           </svg>
         </div>
         <div>
           <h1>Urut Transaksi Excel (.xlsx)</h1>
-          <p>Urutkan blok transaksi pasien per tanggal — 100% offline &amp; format asli tetap utuh</p>
+          <p>Urutkan blok transaksi pasien per tanggal + rumus =SUM otomatis di Kolom K</p>
         </div>
       </div>
-      <div class="header-actions">
-        <span class="badge-offline" id="offlineBadge">● Mode Offline Lokal</span>
-        <button class="btn-install" id="btnInstall" type="button">Pasang Aplikasi</button>
-      </div>
+      <button class="btn-install" id="btnInstall" type="button">Pasang Aplikasi</button>
     </div>
   </header>
 
   <main>
-    <!-- Step 1: Upload File -->
-    <section class="card">
-      <div class="card-title">
-        <span>1. Unggah File Excel (.xlsx / SIMRS)</span>
-      </div>
-      <p class="card-subtitle">
-        Seluruh proses berjalan langsung di perangkat Anda (tanpa unggah ke server). Gaya sel, lebar kolom, kolom tersembunyi, rumus, dan blok tanda tangan sumber dipertahankan 100%.
+    <section class="content-uri-banner hidden" id="contentUriBanner">
+      <h2>⚠️ Halaman Dibuka via Jalur Sementara Android (content://)</h2>
+      <p>
+        Chrome Android memblokir pembacaan file Excel (0 byte) jika file HTML dibuka langsung dari File Manager. Salin alamat lokal berikut lalu tempel ke kolom alamat (URL) Chrome:
       </p>
+      <div class="uri-copy-box">
+        <code id="localFileUrlText">file:///sdcard/Download/urut-transaksi-excel-offline-v5.html</code>
+        <button type="button" class="btn btn-warn" id="btnCopyLocalUrl">Salin Alamat Lokal</button>
+      </div>
+    </section>
 
-      <label class="dropzone" id="dropzone" for="fileInput" tabindex="0" role="button" aria-label="Pilih atau seret file Excel">
+    <section class="card">
+      <div class="card-title"><span>1. Unggah File Excel (.xlsx / SIMRS)</span></div>
+      <p class="card-subtitle">
+        Seluruh proses berjalan lokal di perangkat Anda tanpa unggah ke server. Gaya sel, lebar kolom, kolom tersembunyi, merged cells, dan blok tanda tangan sumber dipertahankan 100%.
+      </p>
+      <label class="dropzone" id="dropzone" for="fileInput" tabindex="0" role="button">
         <div class="dropzone-icon" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
+            <polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line>
           </svg>
         </div>
         <h2>Klik untuk memilih file Excel atau seret ke area ini</h2>
-        <p>Mendukung .xlsx asli, XML Spreadsheet 2003, dan ekspor tabel HTML SIMRS</p>
+        <p>Mendukung .xlsx asli dan ekspor tabel HTML SIMRS</p>
       </label>
       <input type="file" id="fileInput" accept=".xlsx,.xls,.xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,*/*" class="hidden" />
-
       <div class="file-pill" id="filePill">
         <span id="fileNameLabel">nama-file.xlsx</span>
         <button type="button" class="btn btn-secondary" id="btnReset">Ganti File</button>
       </div>
-
       <div class="alert alert-error" id="errorBox"></div>
       <div class="alert alert-info" id="infoBox"></div>
     </section>
 
-    <!-- Step 2: Konfigurasi & Pilih Sheet -->
     <section class="card hidden" id="configSection">
-      <div class="card-title">
-        <span>2. Pengaturan Pengurutan &amp; Pilihan Sheet</span>
-      </div>
+      <div class="card-title"><span>2. Pengaturan Pengurutan, Rumus SUM &amp; Pilihan Sheet</span></div>
       <p class="card-subtitle">
-        Setiap blok pasien (baris identitas bernomor urut + seluruh baris komponen tindakan &amp; baris pemisah di bawahnya hingga sebelum nomor urut berikutnya) dipindahkan sebagai satu kesatuan utuh.
+        Setiap blok pasien (baris identitas bernomor urut + seluruh baris komponen tindakan &amp; pemisah di bawahnya hingga sebelum nomor urut berikutnya) dipindahkan sebagai satu kesatuan utuh.
       </p>
-
       <div class="controls-grid">
         <div class="control-box">
           <label class="control-label" for="sortOrder">Arah Urutan Tanggal Transaksi</label>
           <select id="sortOrder">
-            <option value="asc" selected>Terlama → Terbaru (17 Okt ke 24 Nov)</option>
-            <option value="desc">Terbaru → Terlama (24 Nov ke 17 Okt)</option>
+            <option value="asc" selected>Terlama → Terbaru</option>
+            <option value="desc">Terbaru → Terlama</option>
           </select>
         </div>
-
         <div class="control-box">
           <label class="control-label" for="tieBreaker">Jika Tanggal Transaksi Sama</label>
           <select id="tieBreaker">
@@ -603,7 +286,6 @@
             <option value="name">Urutkan Abjad Nama Pasien (A → Z)</option>
           </select>
         </div>
-
         <div class="control-box">
           <span class="control-label">Penomoran Kolom A</span>
           <label class="toggle-row" for="renumberColA">
@@ -611,45 +293,38 @@
             <span>Perbarui No. Urut (1, 2, 3...) sesuai urutan baru</span>
           </label>
         </div>
+        <div class="control-box">
+          <span class="control-label">Rumus Total Kolom K</span>
+          <label class="toggle-row" for="addSumFormula">
+            <input type="checkbox" id="addSumFormula" checked />
+            <span>Tambahkan / perbarui rumus =SUM(...) di akhir Kolom K</span>
+          </label>
+        </div>
       </div>
-
       <div class="sheet-toolbar">
-        <strong style="font-size: 0.88rem;">Daftar Worksheet dalam Workbook:</strong>
+        <strong style="font-size: 0.86rem;">Daftar Worksheet dalam Workbook:</strong>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary" id="btnSelectAll">Pilih Semua Valid</button>
           <button type="button" class="btn btn-secondary" id="btnClearAll">Kosongkan Pilihan</button>
         </div>
       </div>
-
       <div class="sheet-list" id="sheetList"></div>
-
       <div class="btn-row">
-        <button type="button" class="btn btn-primary" id="btnDownload">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Unduh Hasil Excel Terurut
-        </button>
+        <button type="button" class="btn btn-primary" id="btnDownload">Unduh Hasil Excel Terurut</button>
       </div>
     </section>
 
-    <!-- Step 3: Preview Hasil Pengurutan -->
     <section class="card hidden" id="previewSection">
       <div class="card-title">
         <span>3. Pratinjau Hasil Pengurutan Transaksi</span>
-        <select id="previewSheetSelect" style="width: auto; min-width: 210px;"></select>
+        <select id="previewSheetSelect" style="width: auto; min-width: 200px;"></select>
       </div>
-      <p class="card-subtitle" id="previewSubtitle">Menampilkan urutan blok pasien setelah diurutkan berdasarkan tanggal transaksi.</p>
-
+      <p class="card-subtitle">Menampilkan urutan blok pasien setelah diurutkan berdasarkan tanggal transaksi beserta rumus SUM Kolom K.</p>
       <div class="kpi-grid" id="kpiGrid"></div>
-
       <div class="table-tools">
-        <input type="text" id="searchInput" placeholder="Cari nama pasien, No. RM, ruangan, atau tindakan..." style="max-width: 360px;" />
-        <span style="font-size: 0.82rem; color: var(--text-muted);" id="rowCountLabel"></span>
+        <input type="text" id="searchInput" placeholder="Cari nama pasien, No. RM, ruangan, atau tindakan..." style="max-width: 340px;" />
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="rowCountLabel"></span>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
@@ -666,154 +341,126 @@
             </tr>
           </thead>
           <tbody id="previewBody"></tbody>
+          <tfoot id="previewFoot"></tfoot>
         </table>
       </div>
     </section>
   </main>
 
   <script>
-    // =========================================================================
-    // 0. ANDROID-SAFE MULTI-STRATEGY FILE READER & MAGIC BYTES DETECTOR
-    // =========================================================================
-    function readViaFileReader(file) {
+    function readBlobViaFileReader(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => reader.result instanceof ArrayBuffer ? resolve(reader.result) : reject(new Error('Bukan ArrayBuffer'));
+        reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+        reader.readAsArrayBuffer(blob);
+      });
+    }
+    function readBlobViaDataURL(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          if (reader.result instanceof ArrayBuffer) {
-            resolve(reader.result);
-          } else {
-            reject(new Error('Hasil pembacaan FileReader bukan ArrayBuffer.'));
-          }
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          if (idx === -1) return resolve(new ArrayBuffer(0));
+          const bin = atob(res.slice(idx + 1));
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          resolve(u8.buffer);
         };
-        reader.onerror = () => reject(reader.error || new Error('FileReader gagal membaca file.'));
-        reader.readAsArrayBuffer(file);
+        reader.onerror = () => reject(reader.error || new Error('DataURL error'));
+        reader.readAsDataURL(blob);
       });
     }
-
-    async function readFileBufferSafe(file) {
-      try {
-        const buf = await readViaFileReader(file);
-        if (buf && buf.byteLength > 0) return buf;
-      } catch (e1) {
-        // fallback below
-      }
-      try {
-        if (typeof file.arrayBuffer === 'function') {
-          const buf = await file.arrayBuffer();
-          if (buf && buf.byteLength > 0) return buf;
-        }
-      } catch (e2) {
-        // fallback below
-      }
-      const buf = await new Response(file).arrayBuffer();
-      return buf;
+    function readBlobViaXHR(blob) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.responseType = 'arraybuffer';
+        xhr.onload = () => { URL.revokeObjectURL(url); xhr.response instanceof ArrayBuffer ? resolve(xhr.response) : reject(new Error('XHR error')); };
+        xhr.onerror = () => { URL.revokeObjectURL(url); reject(new Error('XHR Blob error')); };
+        xhr.send();
+      });
     }
-
-    function detectFileContainer(buffer, fileName) {
+    async function readBlobViaStream(blob) {
+      if (typeof blob.stream !== 'function') throw new Error('Stream tidak didukung');
+      const reader = blob.stream().getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength > 0) { chunks.push(value); total += value.byteLength; }
+      }
+      const out = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) { out.set(c, offset); offset += c.byteLength; }
+      return out.buffer;
+    }
+    async function readFileBufferRobust(file) {
+      let lastErr = null;
+      try { if (typeof file.arrayBuffer === 'function') { const b = await file.arrayBuffer(); if (b && b.byteLength > 0) return b; } } catch (e) { lastErr = e; }
+      try { const b = await readBlobViaStream(file); if (b && b.byteLength > 0) return b; } catch (e) { lastErr = e; }
+      try { const b = await readBlobViaFileReader(file.slice(0, 67108864)); if (b && b.byteLength > 0) return b; } catch (e) { lastErr = e; }
+      try { const b = await readBlobViaXHR(file); if (b && b.byteLength > 0) return b; } catch (e) { lastErr = e; }
+      try { const b = await readBlobViaDataURL(file); if (b && b.byteLength > 0) return b; } catch (e) { lastErr = e; }
+      try { const b = await readBlobViaFileReader(file); if (b && b.byteLength > 0) return b; } catch (e) { lastErr = e; }
+      if (lastErr) throw lastErr;
+      return new ArrayBuffer(0);
+    }
+    function detectFileContainer(buffer) {
       const len = buffer ? buffer.byteLength : 0;
-      if (len === 0) {
-        return { kind: 'EMPTY', hex: '(0 byte)' };
-      }
+      if (len === 0) return { kind: 'EMPTY', hex: '(0 byte)' };
       const bytes = new Uint8Array(buffer);
-      const headBytes = bytes.slice(0, Math.min(16, len));
-      const hex = Array.from(headBytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
-
-      // ZIP / OOXML (.xlsx): PK\x03\x04 or PK\x05\x06
-      if (len >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && (bytes[2] === 0x03 || bytes[2] === 0x05)) {
-        return { kind: 'XLSX_ZIP', hex };
-      }
-
-      // Legacy OLE2 Compound Document (.xls BIFF8): D0 CF 11 E0 A1 B1 1A E1
-      if (len >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) {
-        return { kind: 'XLS_OLE2', hex };
-      }
-
-      // Text-based exports (UTF-8 / UTF-16 BOM stripped)
-      let startOffset = 0;
-      if (len >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) startOffset = 3;
-      const sampleText = new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(startOffset, Math.min(4096, len))).trimStart();
-      const lowerSample = sampleText.toLowerCase();
-
-      if (lowerSample.startsWith('<?xml') && (lowerSample.includes('schemas-microsoft-com:office:spreadsheet') || lowerSample.includes('<workbook'))) {
-        return { kind: 'XML_2003', hex };
-      }
-      if (lowerSample.startsWith('<html') || lowerSample.startsWith('<!doctype') || lowerSample.startsWith('<table') || lowerSample.startsWith('<meta') || lowerSample.startsWith('<style') || lowerSample.includes('<tr')) {
-        return { kind: 'HTML_TABLE', hex };
-      }
-
+      const hex = Array.from(bytes.slice(0, Math.min(16, len))).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+      if (len >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && (bytes[2] === 0x03 || bytes[2] === 0x05)) return { kind: 'XLSX_ZIP', hex };
+      if (len >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) return { kind: 'XLS_OLE2', hex };
+      const startOffset = (len >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) ? 3 : 0;
+      const sample = new TextDecoder('utf-8', { fatal: false }).decode(bytes.slice(startOffset, Math.min(4096, len))).trimStart().toLowerCase();
+      if (sample.startsWith('<html') || sample.startsWith('<!doctype') || sample.startsWith('<table') || sample.startsWith('<meta') || sample.startsWith('<style') || sample.includes('<tr')) return { kind: 'HTML_TABLE', hex };
       return { kind: 'UNKNOWN', hex };
     }
 
-    // =========================================================================
-    // 1. PURE-JS ZERO-DEPENDENCY ZIP ENGINE
-    // =========================================================================
     const CRC_TABLE = (() => {
-      const table = new Uint32Array(256);
+      const t = new Uint32Array(256);
       for (let i = 0; i < 256; i++) {
         let c = i;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-        }
-        table[i] = c >>> 0;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
       }
-      return table;
+      return t;
     })();
-
     function crc32(bytes) {
       let crc = 0xffffffff;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-      }
+      for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
       return (crc ^ 0xffffffff) >>> 0;
     }
-
-    async function inflateRaw(compressedBytes) {
+    async function inflateRaw(comp) {
       const ds = new DecompressionStream('deflate-raw');
-      const writer = ds.writable.getWriter();
-      writer.write(compressedBytes);
-      writer.close();
-      const resp = new Response(ds.readable);
-      const buf = await resp.arrayBuffer();
-      return new Uint8Array(buf);
+      const w = ds.writable.getWriter(); w.write(comp); w.close();
+      return new Uint8Array(await new Response(ds.readable).arrayBuffer());
     }
-
-    async function deflateRaw(rawBytes) {
+    async function deflateRaw(raw) {
       const cs = new CompressionStream('deflate-raw');
-      const writer = cs.writable.getWriter();
-      writer.write(rawBytes);
-      writer.close();
-      const resp = new Response(cs.readable);
-      const buf = await resp.arrayBuffer();
-      return new Uint8Array(buf);
+      const w = cs.writable.getWriter(); w.write(raw); w.close();
+      return new Uint8Array(await new Response(cs.readable).arrayBuffer());
     }
-
     async function readZipArchive(arrayBuffer) {
       const bytes = new Uint8Array(arrayBuffer);
       const view = new DataView(arrayBuffer);
-
-      // Search backwards across the whole buffer for EOCD signature (0x06054b50)
       let eocdOffset = -1;
       for (let i = bytes.length - 22; i >= 0; i--) {
-        if (view.getUint32(i, true) === 0x06054b50) {
-          eocdOffset = i;
-          break;
-        }
+        if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
       }
-      if (eocdOffset === -1) {
-        throw new Error('Struktur End of Central Directory (EOCD) ZIP tidak ditemukan dalam file.');
-      }
-
+      if (eocdOffset === -1) throw new Error('Struktur ZIP tidak valid.');
       const totalEntries = view.getUint16(eocdOffset + 10, true);
       const cdOffset = view.getUint32(eocdOffset + 16, true);
-
       const entries = new Map();
       const decoder = new TextDecoder('utf-8');
       let ptr = cdOffset;
-
       for (let i = 0; i < totalEntries; i++) {
-        if (view.getUint32(ptr, true) !== 0x02014b50) {
-          throw new Error('Header Central Directory ZIP rusak.');
-        }
+        if (view.getUint32(ptr, true) !== 0x02014b50) throw new Error('Header ZIP rusak.');
         const method = view.getUint16(ptr + 10, true);
         const modTime = view.getUint16(ptr + 12, true);
         const modDate = view.getUint16(ptr + 14, true);
@@ -824,619 +471,510 @@
         const extraLen = view.getUint16(ptr + 30, true);
         const commentLen = view.getUint16(ptr + 32, true);
         const localHeaderOffset = view.getUint32(ptr + 42, true);
-
-        const nameBytes = bytes.slice(ptr + 46, ptr + 46 + nameLen);
-        const filename = decoder.decode(nameBytes);
+        const filename = decoder.decode(bytes.slice(ptr + 46, ptr + 46 + nameLen));
         ptr += 46 + nameLen + extraLen + commentLen;
-
-        if (view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
-          throw new Error(`Local header rusak untuk ${filename}`);
-        }
         const localNameLen = view.getUint16(localHeaderOffset + 26, true);
         const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
         const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
         const compData = bytes.slice(dataStart, dataStart + compSize);
-
-        let rawData;
-        if (method === 0) {
-          rawData = compData;
-        } else if (method === 8) {
-          rawData = await inflateRaw(compData);
-        } else {
-          throw new Error(`Metode kompresi ZIP tidak didukung (${method}) pada ${filename}`);
-        }
-
-        entries.set(filename, {
-          filename,
-          rawData,
-          modTime,
-          modDate,
-          crc,
-          uncompSize
-        });
+        const rawData = method === 0 ? compData : await inflateRaw(compData);
+        entries.set(filename, { filename, rawData, modTime, modDate, crc, uncompSize });
       }
-
       return entries;
     }
-
     async function writeZipArchive(entriesMap) {
       const encoder = new TextEncoder();
-      const localParts = [];
-      const centralParts = [];
+      const localParts = [], centralParts = [];
       let offset = 0;
-
       for (const [filename, entry] of entriesMap.entries()) {
         const nameBytes = encoder.encode(filename);
         const raw = entry.rawData;
         const crc = crc32(raw);
         let comp = await deflateRaw(raw);
         let method = 8;
-        if (comp.length >= raw.length) {
-          comp = raw;
-          method = 0;
-        }
-
-        const modTime = entry.modTime || 0;
-        const modDate = entry.modDate || 0x21;
-
+        if (comp.length >= raw.length) { comp = raw; method = 0; }
+        const modTime = entry.modTime || 0, modDate = entry.modDate || 0x21;
         const lfh = new Uint8Array(30 + nameBytes.length);
         const lView = new DataView(lfh.buffer);
-        lView.setUint32(0, 0x04034b50, true);
-        lView.setUint16(4, 20, true);
-        lView.setUint16(6, 0x0800, true);
-        lView.setUint16(8, method, true);
-        lView.setUint16(10, modTime, true);
-        lView.setUint16(12, modDate, true);
-        lView.setUint32(14, crc, true);
-        lView.setUint32(18, comp.length, true);
-        lView.setUint32(22, raw.length, true);
-        lView.setUint16(26, nameBytes.length, true);
-        lView.setUint16(28, 0, true);
+        lView.setUint32(0, 0x04034b50, true); lView.setUint16(4, 20, true); lView.setUint16(6, 0x0800, true);
+        lView.setUint16(8, method, true); lView.setUint16(10, modTime, true); lView.setUint16(12, modDate, true);
+        lView.setUint32(14, crc, true); lView.setUint32(18, comp.length, true); lView.setUint32(22, raw.length, true);
+        lView.setUint16(26, nameBytes.length, true); lView.setUint16(28, 0, true);
         lfh.set(nameBytes, 30);
-
         localParts.push(lfh, comp);
 
         const cdh = new Uint8Array(46 + nameBytes.length);
         const cView = new DataView(cdh.buffer);
-        cView.setUint32(0, 0x02014b50, true);
-        cView.setUint16(4, 20, true);
-        cView.setUint16(6, 20, true);
-        cView.setUint16(8, 0x0800, true);
-        cView.setUint16(10, method, true);
-        cView.setUint16(12, modTime, true);
-        cView.setUint16(14, modDate, true);
-        cView.setUint32(16, crc, true);
-        cView.setUint32(20, comp.length, true);
-        cView.setUint32(24, raw.length, true);
-        cView.setUint16(28, nameBytes.length, true);
-        cView.setUint16(30, 0, true);
-        cView.setUint16(32, 0, true);
-        cView.setUint16(34, 0, true);
-        cView.setUint16(36, 0, true);
-        cView.setUint32(38, 0, true);
+        cView.setUint32(0, 0x02014b50, true); cView.setUint16(4, 20, true); cView.setUint16(6, 20, true);
+        cView.setUint16(8, 0x0800, true); cView.setUint16(10, method, true); cView.setUint16(12, modTime, true);
+        cView.setUint16(14, modDate, true); cView.setUint32(16, crc, true); cView.setUint32(20, comp.length, true);
+        cView.setUint32(24, raw.length, true); cView.setUint16(28, nameBytes.length, true);
         cView.setUint32(42, offset, true);
         cdh.set(nameBytes, 46);
-
         centralParts.push(cdh);
         offset += lfh.length + comp.length;
       }
-
       const cdStart = offset;
       let cdSize = 0;
       for (const p of centralParts) cdSize += p.length;
-
       const eocd = new Uint8Array(22);
       const eView = new DataView(eocd.buffer);
       eView.setUint32(0, 0x06054b50, true);
-      eView.setUint16(4, 0, true);
-      eView.setUint16(6, 0, true);
-      eView.setUint16(8, entriesMap.size, true);
-      eView.setUint16(10, entriesMap.size, true);
-      eView.setUint32(12, cdSize, true);
-      eView.setUint32(16, cdStart, true);
-      eView.setUint16(20, 0, true);
-
-      const totalLen = offset + cdSize + eocd.length;
-      const out = new Uint8Array(totalLen);
+      eView.setUint16(8, entriesMap.size, true); eView.setUint16(10, entriesMap.size, true);
+      eView.setUint32(12, cdSize, true); eView.setUint32(16, cdStart, true);
+      const out = new Uint8Array(offset + cdSize + eocd.length);
       let pos = 0;
       for (const p of localParts) { out.set(p, pos); pos += p.length; }
       for (const p of centralParts) { out.set(p, pos); pos += p.length; }
       out.set(eocd, pos);
-
       return out.buffer;
     }
 
-    // =========================================================================
-    // 2. DATE PARSING HELPERS
-    // =========================================================================
     const MONTHS_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const MONTHS_MAP = {
-      jan: 1, feb: 2, mar: 3, apr: 4, may: 5, mei: 5, jun: 6,
-      jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12
-    };
-
-    function excelSerialToTimestamp(serial) {
-      return Math.round((serial - 25569) * 86400 * 1000);
-    }
-
+    const MONTHS_MAP = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, mei: 5, jun: 6, jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12 };
+    function excelSerialToTimestamp(serial) { return Math.round((serial - 25569) * 86400 * 1000); }
     function formatTimestampID(ts) {
       if (ts === null || ts === undefined || Number.isNaN(ts)) return '-';
       const d = new Date(ts);
-      const day = String(d.getUTCDate()).padStart(2, '0');
-      const mon = MONTHS_ID[d.getUTCMonth()];
-      const yr = d.getUTCFullYear();
-      return `${day}-${mon}-${yr}`;
+      return `${String(d.getUTCDate()).padStart(2, '0')}-${MONTHS_ID[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
     }
-
     function parseCellDate(cellInfo) {
       if (!cellInfo) return null;
       const { type, rawVal, textVal } = cellInfo;
       if (type === 'n' || type === '' || type === null) {
         const num = Number(rawVal);
-        if (!Number.isNaN(num) && num > 20000 && num < 90000) {
-          return excelSerialToTimestamp(num);
-        }
+        if (!Number.isNaN(num) && num > 20000 && num < 90000) return excelSerialToTimestamp(num);
       }
       const str = String(textVal || rawVal || '').trim();
       if (!str) return null;
-
       let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (m) {
-        return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-      }
+      if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
       m = str.match(/^(\d{1,2})[-/\s]([A-Za-z]{3,})[-/\s](\d{4})/);
-      if (m) {
-        const mon = MONTHS_MAP[m[2].slice(0, 3).toLowerCase()];
-        if (mon) return Date.UTC(Number(m[3]), mon - 1, Number(m[1]));
-      }
+      if (m && MONTHS_MAP[m[2].slice(0, 3).toLowerCase()]) return Date.UTC(Number(m[3]), MONTHS_MAP[m[2].slice(0, 3).toLowerCase()] - 1, Number(m[1]));
       m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-      if (m) {
-        return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-      }
+      if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
       const parsed = Date.parse(str);
       return Number.isNaN(parsed) ? null : parsed;
     }
-
     function parseNumericRupiah(raw) {
       if (typeof raw === 'number') return Number.isNaN(raw) ? 0 : raw;
-      const cleaned = String(raw || '').replace(/[^0-9.-]/g, '');
-      const n = Number(cleaned);
+      const n = Number(String(raw || '').replace(/[^0-9.-]/g, ''));
       return Number.isNaN(n) ? 0 : n;
     }
+    function formatExcelNum(val) {
+      const rounded = Math.round(val * 100) / 100;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+    }
 
-    // =========================================================================
-    // 3A. OOXML (.XLSX) PARSER & FORMAT-PRESERVING XML BUILDER
-    // =========================================================================
     function extractSharedStrings(xmlText) {
       if (!xmlText) return [];
       const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-      const siNodes = doc.getElementsByTagName('si');
-      const list = [];
-      for (let i = 0; i < siNodes.length; i++) {
-        const tNodes = siNodes[i].getElementsByTagName('t');
-        let acc = '';
-        for (let j = 0; j < tNodes.length; j++) {
-          acc += tNodes[j].textContent || '';
-        }
-        list.push(acc);
-      }
-      return list;
+      return Array.from(doc.getElementsByTagName('si')).map(si =>
+        Array.from(si.getElementsByTagName('t')).map(t => t.textContent || '').join('')
+      );
     }
-
     function resolveWorkbookSheets(entriesMap) {
       const decoder = new TextDecoder('utf-8');
-      const wbXml = decoder.decode(entriesMap.get('xl/workbook.xml').rawData);
-      const relsXml = decoder.decode(entriesMap.get('xl/_rels/workbook.xml.rels').rawData);
-
-      const wbDoc = new DOMParser().parseFromString(wbXml, 'application/xml');
-      const relsDoc = new DOMParser().parseFromString(relsXml, 'application/xml');
-
+      const wbDoc = new DOMParser().parseFromString(decoder.decode(entriesMap.get('xl/workbook.xml').rawData), 'application/xml');
+      const relsDoc = new DOMParser().parseFromString(decoder.decode(entriesMap.get('xl/_rels/workbook.xml.rels').rawData), 'application/xml');
       const relMap = new Map();
-      const relNodes = relsDoc.getElementsByTagName('Relationship');
-      for (let i = 0; i < relNodes.length; i++) {
-        const id = relNodes[i].getAttribute('Id');
-        let target = relNodes[i].getAttribute('Target') || '';
-        if (target.startsWith('/')) target = target.slice(1);
-        else if (!target.startsWith('xl/')) target = 'xl/' + target;
-        relMap.set(id, target);
+      for (const r of Array.from(relsDoc.getElementsByTagName('Relationship'))) {
+        let target = r.getAttribute('Target') || '';
+        target = target.startsWith('/') ? target.slice(1) : (target.startsWith('xl/') ? target : 'xl/' + target);
+        relMap.set(r.getAttribute('Id'), target);
       }
-
       const sheets = [];
-      const sheetNodes = wbDoc.getElementsByTagName('sheet');
-      for (let i = 0; i < sheetNodes.length; i++) {
-        const name = sheetNodes[i].getAttribute('name');
-        const rId = sheetNodes[i].getAttribute('r:id') || sheetNodes[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      for (const s of Array.from(wbDoc.getElementsByTagName('sheet'))) {
+        const rId = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
         const path = relMap.get(rId);
-        if (path && entriesMap.has(path)) {
-          sheets.push({ name, path });
-        }
+        if (path && entriesMap.has(path)) sheets.push({ name: s.getAttribute('name'), path });
       }
       return sheets;
     }
-
     function getCellFromRow(rowEl, colLetters, sharedStrings) {
-      const cells = rowEl.getElementsByTagName('c');
-      for (let i = 0; i < cells.length; i++) {
-        const c = cells[i];
-        const ref = c.getAttribute('r') || '';
-        const col = ref.replace(/[0-9]/g, '');
+      for (const c of Array.from(rowEl.getElementsByTagName('c'))) {
+        const col = (c.getAttribute('r') || '').replace(/[0-9]/g, '');
         if (col === colLetters) {
           const t = c.getAttribute('t') || '';
+          const s = c.getAttribute('s') || '';
           const fNode = c.getElementsByTagName('f')[0];
           const vNode = c.getElementsByTagName('v')[0];
           const isNode = c.getElementsByTagName('is')[0];
           const rawVal = vNode ? vNode.textContent : '';
           let textVal = rawVal;
-          if (t === 's' && rawVal !== '') {
-            textVal = sharedStrings[Number(rawVal)] ?? '';
-          } else if (t === 'inlineStr' && isNode) {
-            const tNodes = isNode.getElementsByTagName('t');
-            textVal = Array.from(tNodes).map(n => n.textContent || '').join('');
-          }
-          return {
-            el: c,
-            type: t,
-            rawVal,
-            textVal,
-            hasFormula: Boolean(fNode),
-            formulaText: fNode ? (fNode.textContent || '') : ''
-          };
+          if (t === 's' && rawVal !== '') textVal = sharedStrings[Number(rawVal)] ?? '';
+          else if (t === 'inlineStr' && isNode) textVal = Array.from(isNode.getElementsByTagName('t')).map(n => n.textContent || '').join('');
+          return { el: c, type: t, style: s, rawVal, textVal, hasFormula: Boolean(fNode), formulaText: fNode ? (fNode.textContent || '') : '' };
         }
       }
       return null;
     }
-
+    function getRowAllText(rowEl, sharedStrings) {
+      const parts = [];
+      for (const c of Array.from(rowEl.getElementsByTagName('c'))) {
+        const t = c.getAttribute('t') || '';
+        const fNode = c.getElementsByTagName('f')[0];
+        const vNode = c.getElementsByTagName('v')[0];
+        const isNode = c.getElementsByTagName('is')[0];
+        let txt = vNode ? (vNode.textContent || '') : '';
+        if (t === 's' && txt !== '') txt = sharedStrings[Number(txt)] ?? '';
+        else if (t === 'inlineStr' && isNode) txt = Array.from(isNode.getElementsByTagName('t')).map(n => n.textContent || '').join('');
+        if (fNode && fNode.textContent) parts.push('=' + fNode.textContent.trim().toLowerCase());
+        if (txt.trim() !== '') parts.push(txt.trim().toLowerCase());
+      }
+      return parts.join(' ');
+    }
+    function rowHasAnyValue(rowEl, sharedStrings) {
+      return getRowAllText(rowEl, sharedStrings) !== '';
+    }
+    function computeSumRangePreview(sheet) {
+      if (!sheet || !sheet.valid || sheet.blocks.length === 0) return { startRow: 2, endRow: 2, formula: '=SUM(K2:K2)' };
+      const startRow = sheet.firstDataRow || 2;
+      const totalBlockRows = sheet.blocks.reduce((acc, b) => acc + b.rows.length, 0);
+      const endRow = Math.max(startRow, startRow + totalBlockRows - 1 - (sheet.trailingBlankRowsCount || 0));
+      return { startRow, endRow, formula: `=SUM(K${startRow}:K${endRow})` };
+    }
     function analyzeOoxmlSheet(sheetName, sheetPath, xmlText, sharedStrings) {
       const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
       const sheetData = doc.getElementsByTagName('sheetData')[0];
-      if (!sheetData) {
-        return { sheetName, sheetPath, valid: false, reason: 'Tidak ditemukan node sheetData', blocks: [] };
-      }
+      if (!sheetData) return { sheetName, sheetPath, valid: false, reason: 'Tidak ditemukan sheetData', blocks: [] };
+      const prefixRows = [], suffixRows = [], blocks = [];
+      let currentBlock = null, state = 'PREFIX', lastKStyle = '', hasExistingSum = false;
 
-      const rowNodes = Array.from(sheetData.getElementsByTagName('row'));
-      const prefixRows = [];
-      const suffixRows = [];
-      const blocks = [];
-      let currentBlock = null;
-      let state = 'PREFIX';
+      for (const rowEl of Array.from(sheetData.getElementsByTagName('row'))) {
+        const cA = getCellFromRow(rowEl, 'A', sharedStrings);
+        const cB = getCellFromRow(rowEl, 'B', sharedStrings);
+        const cC = getCellFromRow(rowEl, 'C', sharedStrings);
+        const cD = getCellFromRow(rowEl, 'D', sharedStrings);
+        const cF = getCellFromRow(rowEl, 'F', sharedStrings);
+        const cI = getCellFromRow(rowEl, 'I', sharedStrings);
+        const cK = getCellFromRow(rowEl, 'K', sharedStrings);
 
-      for (const rowEl of rowNodes) {
-        const cellA = getCellFromRow(rowEl, 'A', sharedStrings);
-        const cellB = getCellFromRow(rowEl, 'B', sharedStrings);
-        const cellC = getCellFromRow(rowEl, 'C', sharedStrings);
-        const cellD = getCellFromRow(rowEl, 'D', sharedStrings);
-        const cellF = getCellFromRow(rowEl, 'F', sharedStrings);
-        const cellG = getCellFromRow(rowEl, 'G', sharedStrings);
-        const cellH = getCellFromRow(rowEl, 'H', sharedStrings);
-        const cellI = getCellFromRow(rowEl, 'I', sharedStrings);
-        const cellK = getCellFromRow(rowEl, 'K', sharedStrings);
-
-        const allTexts = [cellA, cellB, cellC, cellD, cellF, cellG, cellH, cellI, cellK]
-          .filter(Boolean)
-          .map(c => (c.hasFormula ? '=' + c.formulaText : c.textVal).trim().toLowerCase());
-        const joinedText = allTexts.join(' ');
-        const isFooterRow = state === 'BLOCKS' && (
-          joinedText.includes('direktur') ||
-          joinedText.includes('mengetahui') ||
-          joinedText.includes('total') ||
-          joinedText.includes('jumlah') ||
-          (cellK && cellK.hasFormula && cellK.formulaText.toUpperCase().includes('SUM'))
+        const joinedAll = getRowAllText(rowEl, sharedStrings);
+        const kHasSum = Boolean(cK && cK.hasFormula && cK.formulaText.toUpperCase().includes('SUM'));
+        const isFooter = state === 'BLOCKS' && (
+          kHasSum ||
+          joinedAll.includes('direktur') ||
+          joinedAll.includes('mengetahui') ||
+          joinedAll.includes('subtotal') ||
+          joinedAll.includes('grand total') ||
+          joinedAll.includes('total') ||
+          joinedAll.includes('jumlah')
         );
-
-        if (isFooterRow) {
-          if (currentBlock) {
-            blocks.push(currentBlock);
-            currentBlock = null;
-          }
+        if (isFooter) {
+          if (kHasSum) hasExistingSum = true;
+          if (currentBlock) { blocks.push(currentBlock); currentBlock = null; }
           state = 'SUFFIX';
           suffixRows.push(rowEl);
           continue;
         }
-
         if (state === 'SUFFIX') {
+          if (kHasSum) hasExistingSum = true;
           suffixRows.push(rowEl);
           continue;
         }
 
-        const aValStr = cellA ? String(cellA.textVal).trim() : '';
-        const aNum = aValStr !== '' ? Number(aValStr) : NaN;
-        const isSeqNum = Number.isInteger(aNum) && aNum >= 1 && !cellA.hasFormula;
-        const namaPasien = cellD ? String(cellD.textVal).trim() : '';
-        const tglTs = parseCellDate(cellC);
+        const aStr = cA ? String(cA.textVal).trim() : '';
+        const aNum = aStr !== '' ? Number(aStr) : NaN;
+        const namaPasien = cD ? String(cD.textVal).trim() : '';
+        const tglTs = parseCellDate(cC);
 
-        if (isSeqNum && namaPasien !== '' && tglTs !== null) {
-          if (currentBlock) {
-            blocks.push(currentBlock);
-          }
+        if (Number.isInteger(aNum) && aNum >= 1 && !cA.hasFormula && namaPasien !== '' && tglTs !== null) {
+          if (currentBlock) blocks.push(currentBlock);
           state = 'BLOCKS';
           currentBlock = {
-            origNo: aNum,
-            noRm: cellB ? String(cellB.textVal).trim() : '',
-            tglTs,
-            tglDisplay: formatTimestampID(tglTs),
-            namaPasien,
-            ruangan: cellF ? String(cellF.textVal).trim() : '',
-            penjamin: cellI ? String(cellI.textVal).trim() : '',
-            rows: [rowEl],
-            items: [],
-            totalJasa: 0
+            origNo: aNum, noRm: cB ? String(cB.textVal).trim() : '', tglTs, tglDisplay: formatTimestampID(tglTs),
+            namaPasien, ruangan: cF ? String(cF.textVal).trim() : '', penjamin: cI ? String(cI.textVal).trim() : '',
+            rows: [rowEl], items: [], totalJasa: 0
           };
         } else if (state === 'PREFIX') {
           prefixRows.push(rowEl);
         } else if (state === 'BLOCKS' && currentBlock) {
           currentBlock.rows.push(rowEl);
-          const kode = cellB ? String(cellB.textVal).trim() : '';
-          const tindakan = cellC ? String(cellC.textVal).trim() : '';
-          const jasa = cellK && cellK.rawVal !== '' ? Number(cellK.rawVal) : 0;
+          const kode = cB ? String(cB.textVal).trim() : '';
+          const tindakan = cC ? String(cC.textVal).trim() : '';
+          const jasa = cK && cK.rawVal !== '' && !cK.hasFormula ? Number(cK.rawVal) : 0;
+          if (cK && cK.style) lastKStyle = cK.style;
           if (kode !== '' || tindakan !== '' || (!Number.isNaN(jasa) && jasa !== 0)) {
-            currentBlock.items.push({
-              kode,
-              tindakan,
-              jasa: Number.isNaN(jasa) ? 0 : jasa
-            });
+            currentBlock.items.push({ kode, tindakan, jasa: Number.isNaN(jasa) ? 0 : jasa });
             currentBlock.totalJasa += Number.isNaN(jasa) ? 0 : jasa;
           }
         }
       }
+      if (currentBlock) blocks.push(currentBlock);
+      if (blocks.length === 0) return { sheetName, sheetPath, valid: false, reason: 'Tidak ditemukan blok transaksi pasien.', blocks: [] };
 
-      if (currentBlock) {
-        blocks.push(currentBlock);
-      }
+      const trailingSpacerRows = [];
 
-      if (blocks.length === 0) {
-        return {
-          sheetName,
-          sheetPath,
-          valid: false,
-          reason: 'Tidak ditemukan blok transaksi pasien (No urut Kolom A + Tanggal Kolom C + Nama Kolom D).',
-          blocks: []
-        };
-      }
-
-      const minTs = Math.min(...blocks.map(b => b.tglTs));
-      const maxTs = Math.max(...blocks.map(b => b.tglTs));
+      const firstDataRow = prefixRows.length > 0
+        ? Number(prefixRows[prefixRows.length - 1].getAttribute('r')) + 1
+        : Number(blocks[0].rows[0].getAttribute('r'));
+      const minTs = Math.min(...blocks.map(b => b.tglTs)), maxTs = Math.max(...blocks.map(b => b.tglTs));
       const totalItems = blocks.reduce((acc, b) => acc + b.items.length, 0);
       const totalJasa = blocks.reduce((acc, b) => acc + b.totalJasa, 0);
-
+      const sumNote = hasExistingSum ? 'SUM Kolom K diperbarui' : 'SUM Kolom K ditambahkan';
       return {
-        mode: 'OOXML',
-        sheetName,
-        sheetPath,
-        valid: true,
-        reason: `${blocks.length} pasien (${totalItems} tindakan) · ${formatTimestampID(minTs)} s.d. ${formatTimestampID(maxTs)}`,
-        doc,
-        prefixRows,
-        blocks,
-        suffixRows,
-        totalItems,
-        totalJasa,
-        minTs,
-        maxTs
+        mode: 'OOXML', sheetName, sheetPath, valid: true,
+        reason: `${blocks.length} pasien (${totalItems} tindakan) · ${formatTimestampID(minTs)} s.d. ${formatTimestampID(maxTs)} · ${sumNote}`,
+        doc, prefixRows, blocks, trailingSpacerRows, suffixRows,
+        firstDataRow, trailingBlankRowsCount: 0, lastKStyle: lastKStyle || '5',
+        hasExistingSum, totalItems, totalJasa
       };
     }
-
-    function buildSortedOoxmlXml(sheetInfo, sortOrder, tieBreaker, renumberColA) {
+    function shiftRefRows(refStr, fromRow, delta) {
+      if (!refStr || delta === 0) return refStr;
+      return refStr.replace(/(\$?)([A-Z]+)(\$?)(\d+)/g, (full, d1, col, d2, rowTxt) => {
+        const rn = Number(rowTxt);
+        return rn >= fromRow ? `${d1}${col}${d2}${rn + delta}` : full;
+      });
+    }
+    function updateWorkbookPrintAreas(wbXmlText, sheetName, fromRow, delta) {
+      if (!wbXmlText || delta === 0) return wbXmlText;
+      const wbDoc = new DOMParser().parseFromString(wbXmlText, 'application/xml');
+      for (const dn of Array.from(wbDoc.getElementsByTagName('definedName'))) {
+        if (dn.getAttribute('name') === '_xlnm.Print_Area') {
+          const txt = dn.textContent || '';
+          if (txt.includes(sheetName)) {
+            dn.textContent = shiftRefRows(txt, fromRow, delta);
+          }
+        }
+      }
+      for (const cp of Array.from(wbDoc.getElementsByTagName('calcPr'))) {
+        cp.setAttribute('fullCalcOnLoad', '1');
+      }
+      return new XMLSerializer().serializeToString(wbDoc);
+    }
+    function setWorkbookFullCalc(wbXmlText) {
+      if (!wbXmlText) return wbXmlText;
+      const wbDoc = new DOMParser().parseFromString(wbXmlText, 'application/xml');
+      for (const cp of Array.from(wbDoc.getElementsByTagName('calcPr'))) {
+        cp.setAttribute('fullCalcOnLoad', '1');
+      }
+      return new XMLSerializer().serializeToString(wbDoc);
+    }
+    function buildSortedOoxmlXml(sheetInfo, sortOrder, tieBreaker, renumberColA, addSumFormula) {
       const doc = sheetInfo.doc.cloneNode(true);
+      const nsUri = doc.documentElement.namespaceURI;
       const sheetData = doc.getElementsByTagName('sheetData')[0];
+      const cloned = analyzeOoxmlSheet(sheetInfo.sheetName, sheetInfo.sheetPath, new XMLSerializer().serializeToString(doc), appState.sharedStrings);
+      const sortedBlocks = getSortedBlocks(cloned.blocks, sortOrder, tieBreaker);
 
-      const clonedAnalysis = analyzeOoxmlSheet(sheetInfo.sheetName, sheetInfo.sheetPath, new XMLSerializer().serializeToString(doc), appState.sharedStrings);
-      const sortedBlocks = getSortedBlocks(clonedAnalysis.blocks, sortOrder, tieBreaker);
+      let currentRowNum = cloned.firstDataRow;
+      while (sheetData.firstChild) sheetData.removeChild(sheetData.firstChild);
+      for (const pRow of cloned.prefixRows) sheetData.appendChild(pRow);
 
-      let currentRowNum = clonedAnalysis.prefixRows.length > 0
-        ? Number(clonedAnalysis.prefixRows[clonedAnalysis.prefixRows.length - 1].getAttribute('r')) + 1
-        : Number(clonedAnalysis.blocks[0].rows[0].getAttribute('r'));
-
-      while (sheetData.firstChild) {
-        sheetData.removeChild(sheetData.firstChild);
-      }
-
-      for (const pRow of clonedAnalysis.prefixRows) {
-        sheetData.appendChild(pRow);
-      }
+      const firstDataRow = currentRowNum;
+      let lastContentRow = currentRowNum;
+      let grandTotalJasa = 0;
 
       sortedBlocks.forEach((block, idx) => {
         const newSeq = idx + 1;
+        grandTotalJasa += block.totalJasa;
         block.rows.forEach((rowEl, rOffset) => {
           const assignedRow = currentRowNum++;
           rowEl.setAttribute('r', String(assignedRow));
-
-          const cells = rowEl.getElementsByTagName('c');
-          for (let cIdx = 0; cIdx < cells.length; cIdx++) {
-            const cEl = cells[cIdx];
-            const oldRef = cEl.getAttribute('r') || '';
-            const colPart = oldRef.replace(/[0-9]/g, '');
+          for (const cEl of Array.from(rowEl.getElementsByTagName('c'))) {
+            const colPart = (cEl.getAttribute('r') || '').replace(/[0-9]/g, '');
             cEl.setAttribute('r', colPart + String(assignedRow));
-
             if (rOffset === 0 && colPart === 'A' && renumberColA) {
               cEl.removeAttribute('t');
               let vNode = cEl.getElementsByTagName('v')[0];
-              if (!vNode) {
-                vNode = doc.createElementNS(doc.documentElement.namespaceURI, 'v');
-                cEl.appendChild(vNode);
-              }
+              if (!vNode) { vNode = doc.createElementNS(nsUri, 'v'); cEl.appendChild(vNode); }
               vNode.textContent = String(newSeq);
             }
+          }
+          if (rowHasAnyValue(rowEl, appState.sharedStrings)) {
+            lastContentRow = assignedRow;
           }
           sheetData.appendChild(rowEl);
         });
       });
 
-      for (const sRow of clonedAnalysis.suffixRows) {
+      const sumFormulaText = `SUM(K${firstDataRow}:K${lastContentRow})`;
+      const sumCachedVal = formatExcelNum(grandTotalJasa);
+      let updatedExistingSum = false;
+      let insertedRowAt = null;
+
+      if (addSumFormula && cloned.hasExistingSum) {
+        for (const sRow of cloned.suffixRows) {
+          const kCell = getCellFromRow(sRow, 'K', appState.sharedStrings);
+          if (kCell && kCell.hasFormula && kCell.formulaText.toUpperCase().includes('SUM')) {
+            const fNode = kCell.el.getElementsByTagName('f')[0];
+            fNode.textContent = sumFormulaText;
+            kCell.el.removeAttribute('t');
+            let vNode = kCell.el.getElementsByTagName('v')[0];
+            if (!vNode) { vNode = doc.createElementNS(nsUri, 'v'); kCell.el.appendChild(vNode); }
+            vNode.textContent = sumCachedVal;
+            updatedExistingSum = true;
+            break;
+          }
+        }
+      }
+
+      if (addSumFormula && !updatedExistingSum) {
+        const sumRowNum = currentRowNum++;
+        insertedRowAt = sumRowNum;
+        const sumRowEl = doc.createElementNS(nsUri, 'row');
+        sumRowEl.setAttribute('r', String(sumRowNum));
+        sumRowEl.setAttribute('spans', '1:11');
+        sumRowEl.setAttribute('ht', '15');
+
+        const kCellEl = doc.createElementNS(nsUri, 'c');
+        kCellEl.setAttribute('r', 'K' + String(sumRowNum));
+        if (cloned.lastKStyle) kCellEl.setAttribute('s', cloned.lastKStyle);
+        const fEl = doc.createElementNS(nsUri, 'f');
+        fEl.textContent = sumFormulaText;
+        const vEl = doc.createElementNS(nsUri, 'v');
+        vEl.textContent = sumCachedVal;
+        kCellEl.appendChild(fEl);
+        kCellEl.appendChild(vEl);
+        sumRowEl.appendChild(kCellEl);
+        sheetData.appendChild(sumRowEl);
+      }
+
+      for (const spRow of cloned.trailingSpacerRows) {
+        const assignedRow = currentRowNum++;
+        spRow.setAttribute('r', String(assignedRow));
+        for (const cEl of Array.from(spRow.getElementsByTagName('c'))) {
+          const colPart = (cEl.getAttribute('r') || '').replace(/[0-9]/g, '');
+          cEl.setAttribute('r', colPart + String(assignedRow));
+        }
+        sheetData.appendChild(spRow);
+      }
+
+      for (const sRow of cloned.suffixRows) {
         const assignedRow = currentRowNum++;
         sRow.setAttribute('r', String(assignedRow));
-        const cells = sRow.getElementsByTagName('c');
-        for (let cIdx = 0; cIdx < cells.length; cIdx++) {
-          const cEl = cells[cIdx];
-          const oldRef = cEl.getAttribute('r') || '';
-          const colPart = oldRef.replace(/[0-9]/g, '');
+        for (const cEl of Array.from(sRow.getElementsByTagName('c'))) {
+          const colPart = (cEl.getAttribute('r') || '').replace(/[0-9]/g, '');
           cEl.setAttribute('r', colPart + String(assignedRow));
         }
         sheetData.appendChild(sRow);
       }
 
-      return new XMLSerializer().serializeToString(doc);
+      if (insertedRowAt !== null) {
+        for (const mc of Array.from(doc.getElementsByTagName('mergeCell'))) {
+          const oldMerge = mc.getAttribute('ref');
+          if (oldMerge) mc.setAttribute('ref', shiftRefRows(oldMerge, insertedRowAt, 1));
+        }
+        const dimEl = doc.getElementsByTagName('dimension')[0];
+        if (dimEl && dimEl.getAttribute('ref')) {
+          dimEl.setAttribute('ref', shiftRefRows(dimEl.getAttribute('ref'), insertedRowAt, 1));
+        }
+      }
+
+      return {
+        xml: new XMLSerializer().serializeToString(doc),
+        formula: '=' + sumFormulaText,
+        totalJasa: grandTotalJasa,
+        insertedRowAt
+      };
     }
 
-    // =========================================================================
-    // 3B. HTML-TABLE & XML-2003 EXCEL PARSER (SIMRS EXPORTS)
-    // =========================================================================
     function analyzeHtmlExcel(htmlText, fileName) {
       const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-      const trs = Array.from(doc.querySelectorAll('tr'));
-      const prefixRows = [];
-      const suffixRows = [];
-      const blocks = [];
-      let currentBlock = null;
-      let state = 'PREFIX';
-
-      for (const tr of trs) {
-        // Expand colspan into logical column slots (0=A, 1=B, 2=C, 3=D, 5=F, 8=I, 10=K)
+      const prefixRows = [], suffixRows = [], blocks = [];
+      let currentBlock = null, state = 'PREFIX', hasExistingSum = false;
+      for (const tr of Array.from(doc.querySelectorAll('tr'))) {
         const cols = [];
         for (const td of Array.from(tr.children)) {
           const span = Math.max(1, parseInt(td.getAttribute('colspan') || '1', 10));
-          const txt = (td.textContent || '').replace(/\s+/g, ' ').trim();
-          cols.push({ txt, el: td });
-          for (let s = 1; s < span; s++) cols.push({ txt: '', el: null });
+          cols.push({ txt: (td.textContent || '').replace(/\s+/g, ' ').trim(), fmla: (td.getAttribute('x:fmla') || '').trim(), el: td });
+          for (let s = 1; s < span; s++) cols.push({ txt: '', fmla: '', el: null });
         }
-
-        const joined = cols.map(c => c.txt.toLowerCase()).join(' ');
-        const isFooter = state === 'BLOCKS' && (
-          joined.includes('direktur') ||
-          joined.includes('mengetahui') ||
-          joined.includes('total') ||
-          joined.includes('jumlah')
-        );
-
+        const joined = cols.map(c => (c.fmla + ' ' + c.txt).toLowerCase()).join(' ');
+        const hasSumCell = joined.includes('=sum(');
+        const isFooter = state === 'BLOCKS' && (hasSumCell || joined.includes('direktur') || joined.includes('mengetahui') || joined.includes('subtotal') || joined.includes('total') || joined.includes('jumlah'));
         if (isFooter) {
+          if (hasSumCell) hasExistingSum = true;
           if (currentBlock) { blocks.push(currentBlock); currentBlock = null; }
           state = 'SUFFIX';
           suffixRows.push(tr);
           continue;
         }
         if (state === 'SUFFIX') {
+          if (hasSumCell) hasExistingSum = true;
           suffixRows.push(tr);
           continue;
         }
-
-        const aStr = cols[0] ? cols[0].txt : '';
-        const aNum = aStr !== '' ? Number(aStr) : NaN;
+        const aNum = cols[0] && cols[0].txt !== '' ? Number(cols[0].txt) : NaN;
         const namaPasien = cols[3] ? cols[3].txt : '';
         const tglTs = cols[2] ? parseCellDate({ type: '', rawVal: cols[2].txt, textVal: cols[2].txt }) : null;
-
         if (Number.isInteger(aNum) && aNum >= 1 && namaPasien !== '' && tglTs !== null) {
           if (currentBlock) blocks.push(currentBlock);
           state = 'BLOCKS';
-          currentBlock = {
-            origNo: aNum,
-            noRm: cols[1] ? cols[1].txt : '',
-            tglTs,
-            tglDisplay: formatTimestampID(tglTs),
-            namaPasien,
-            ruangan: cols[5] ? cols[5].txt : '',
-            penjamin: cols[8] ? cols[8].txt : '',
-            rows: [tr],
-            firstCellEl: cols[0] ? cols[0].el : null,
-            items: [],
-            totalJasa: 0
-          };
-        } else if (state === 'PREFIX') {
-          prefixRows.push(tr);
-        } else if (state === 'BLOCKS' && currentBlock) {
+          currentBlock = { origNo: aNum, noRm: cols[1] ? cols[1].txt : '', tglTs, tglDisplay: formatTimestampID(tglTs), namaPasien, ruangan: cols[5] ? cols[5].txt : '', penjamin: cols[8] ? cols[8].txt : '', rows: [tr], firstCellEl: cols[0] ? cols[0].el : null, items: [], totalJasa: 0 };
+        } else if (state === 'PREFIX') { prefixRows.push(tr); }
+        else if (state === 'BLOCKS' && currentBlock) {
           currentBlock.rows.push(tr);
-          const kode = cols[1] ? cols[1].txt : '';
-          const tindakan = cols[2] ? cols[2].txt : '';
-          const jasa = cols[10] ? parseNumericRupiah(cols[10].txt) : 0;
-          if (kode !== '' || tindakan !== '' || jasa !== 0) {
-            currentBlock.items.push({ kode, tindakan, jasa });
-            currentBlock.totalJasa += jasa;
-          }
+          const kode = cols[1] ? cols[1].txt : '', tindakan = cols[2] ? cols[2].txt : '', jasa = cols[10] ? parseNumericRupiah(cols[10].txt) : 0;
+          if (kode !== '' || tindakan !== '' || jasa !== 0) { currentBlock.items.push({ kode, tindakan, jasa }); currentBlock.totalJasa += jasa; }
         }
       }
       if (currentBlock) blocks.push(currentBlock);
-
-      if (blocks.length === 0) {
-        return [{
-          mode: 'HTML',
-          sheetName: fileName.replace(/\.[^.]+$/, ''),
-          sheetPath: 'html_sheet_0',
-          valid: false,
-          reason: 'Tidak ditemukan blok transaksi pasien pada tabel HTML Excel.',
-          blocks: []
-        }];
-      }
-
-      const minTs = Math.min(...blocks.map(b => b.tglTs));
-      const maxTs = Math.max(...blocks.map(b => b.tglTs));
-      const totalItems = blocks.reduce((acc, b) => acc + b.items.length, 0);
-      const totalJasa = blocks.reduce((acc, b) => acc + b.totalJasa, 0);
-
-      return [{
-        mode: 'HTML',
-        sheetName: fileName.replace(/\.[^.]+$/, ''),
-        sheetPath: 'html_sheet_0',
-        valid: true,
-        reason: `${blocks.length} pasien (${totalItems} tindakan) · ${formatTimestampID(minTs)} s.d. ${formatTimestampID(maxTs)} [HTML-Excel]`,
-        doc,
-        prefixRows,
-        blocks,
-        suffixRows,
-        totalItems,
-        totalJasa,
-        minTs,
-        maxTs
-      }];
+      if (blocks.length === 0) return [{ mode: 'HTML', sheetName: fileName.replace(/\.[^.]+$/, ''), sheetPath: 'html_0', valid: false, reason: 'Tidak ditemukan blok transaksi pasien.', blocks: [] }];
+      const firstDataRow = prefixRows.length + 1;
+      const minTs = Math.min(...blocks.map(b => b.tglTs)), maxTs = Math.max(...blocks.map(b => b.tglTs));
+      const totalItems = blocks.reduce((acc, b) => acc + b.items.length, 0), totalJasa = blocks.reduce((acc, b) => acc + b.totalJasa, 0);
+      return [{ mode: 'HTML', sheetName: fileName.replace(/\.[^.]+$/, ''), sheetPath: 'html_0', valid: true, reason: `${blocks.length} pasien (${totalItems} tindakan) · ${formatTimestampID(minTs)} s.d. ${formatTimestampID(maxTs)} [HTML-Excel]`, doc, prefixRows, blocks, suffixRows, firstDataRow, trailingBlankRowsCount: 0, hasExistingSum, totalItems, totalJasa }];
     }
-
-    function buildSortedHtmlExcel(sheetInfo, sortOrder, tieBreaker, renumberColA) {
+    function buildSortedHtmlExcel(sheetInfo, sortOrder, tieBreaker, renumberColA, addSumFormula) {
       const sortedBlocks = getSortedBlocks(sheetInfo.blocks, sortOrder, tieBreaker);
-      const firstBlockRow = sheetInfo.blocks[0].rows[0];
-      const parentTableBody = firstBlockRow.parentNode;
-
-      // Remove all block and suffix rows, then re-insert in sorted order
-      for (const b of sheetInfo.blocks) {
-        for (const r of b.rows) if (r.parentNode === parentTableBody) parentTableBody.removeChild(r);
-      }
-      for (const s of sheetInfo.suffixRows) {
-        if (s.parentNode === parentTableBody) parentTableBody.removeChild(s);
-      }
-
+      const tbody = sheetInfo.blocks[0].rows[0].parentNode;
+      for (const b of sheetInfo.blocks) for (const r of b.rows) if (r.parentNode === tbody) tbody.removeChild(r);
+      for (const s of sheetInfo.suffixRows) if (s.parentNode === tbody) tbody.removeChild(s);
+      let rowCounter = sheetInfo.firstDataRow;
+      const startRow = rowCounter;
       sortedBlocks.forEach((b, idx) => {
-        if (renumberColA && b.firstCellEl) {
-          b.firstCellEl.textContent = String(idx + 1);
-        }
-        for (const r of b.rows) parentTableBody.appendChild(r);
+        if (renumberColA && b.firstCellEl) b.firstCellEl.textContent = String(idx + 1);
+        for (const r of b.rows) { tbody.appendChild(r); rowCounter++; }
       });
-      for (const s of sheetInfo.suffixRows) parentTableBody.appendChild(s);
-
+      const endRow = Math.max(startRow, rowCounter - 1);
+      const sumFormula = `=SUM(K${startRow}:K${endRow})`;
+      if (addSumFormula) {
+        let updated = false;
+        for (const s of sheetInfo.suffixRows) {
+          for (const td of Array.from(s.children)) {
+            const fmla = td.getAttribute('x:fmla') || '';
+            const txt = (td.textContent || '').trim();
+            if (fmla.toUpperCase().includes('SUM(') || txt.toUpperCase().startsWith('=SUM(')) {
+              td.setAttribute('x:fmla', sumFormula);
+              td.textContent = sumFormula;
+              updated = true;
+              break;
+            }
+          }
+          if (updated) break;
+        }
+        if (!updated) {
+          const sumTr = sheetInfo.doc.createElement('tr');
+          for (let colIdx = 0; colIdx <= 10; colIdx++) {
+            const td = sheetInfo.doc.createElement('td');
+            if (colIdx === 10) {
+              td.setAttribute('x:fmla', sumFormula);
+              td.style.textAlign = 'right';
+              td.style.fontWeight = 'bold';
+              td.textContent = sumFormula;
+            }
+            sumTr.appendChild(td);
+          }
+          tbody.appendChild(sumTr);
+        }
+      }
+      for (const s of sheetInfo.suffixRows) tbody.appendChild(s);
       return '<!DOCTYPE html>\n' + sheetInfo.doc.documentElement.outerHTML;
     }
-
     function getSortedBlocks(blocks, sortOrder, tieBreaker) {
-      const cloned = [...blocks];
-      cloned.sort((a, b) => {
-        if (a.tglTs !== b.tglTs) {
-          return sortOrder === 'asc' ? (a.tglTs - b.tglTs) : (b.tglTs - a.tglTs);
-        }
-        if (tieBreaker === 'name') {
-          return a.namaPasien.localeCompare(b.namaPasien, 'id');
-        }
-        return a.origNo - b.origNo;
+      return [...blocks].sort((a, b) => {
+        if (a.tglTs !== b.tglTs) return sortOrder === 'asc' ? (a.tglTs - b.tglTs) : (b.tglTs - a.tglTs);
+        return tieBreaker === 'name' ? a.namaPasien.localeCompare(b.namaPasien, 'id') : (a.origNo - b.origNo);
       });
-      return cloned;
     }
 
-    // =========================================================================
-    // 4. UI CONTROLLER & STATE
-    // =========================================================================
-    const appState = {
-      fileName: '',
-      containerKind: '',
-      zipEntries: null,
-      sharedStrings: [],
-      sheets: [],
-      selectedPaths: new Set()
-    };
-
+    const appState = { fileName: '', containerKind: '', zipEntries: null, sharedStrings: [], sheets: [], selectedPaths: new Set() };
+    const contentUriBanner = document.getElementById('contentUriBanner');
+    const localFileUrlText = document.getElementById('localFileUrlText');
+    const btnCopyLocalUrl = document.getElementById('btnCopyLocalUrl');
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
     const filePill = document.getElementById('filePill');
@@ -1450,124 +988,75 @@
     const sortOrderEl = document.getElementById('sortOrder');
     const tieBreakerEl = document.getElementById('tieBreaker');
     const renumberColAEl = document.getElementById('renumberColA');
+    const addSumFormulaEl = document.getElementById('addSumFormula');
     const btnSelectAll = document.getElementById('btnSelectAll');
     const btnClearAll = document.getElementById('btnClearAll');
     const btnDownload = document.getElementById('btnDownload');
     const previewSheetSelect = document.getElementById('previewSheetSelect');
     const kpiGrid = document.getElementById('kpiGrid');
     const previewBody = document.getElementById('previewBody');
+    const previewFoot = document.getElementById('previewFoot');
     const searchInput = document.getElementById('searchInput');
     const rowCountLabel = document.getElementById('rowCountLabel');
 
-    function showErrorHtml(htmlMsg) {
-      infoBox.style.display = 'none';
-      errorBox.innerHTML = htmlMsg;
-      errorBox.style.display = htmlMsg ? 'block' : 'none';
-    }
+    if (window.location.protocol === 'content:') contentUriBanner.classList.remove('hidden');
+    btnCopyLocalUrl.addEventListener('click', async () => {
+      const urlStr = localFileUrlText.textContent.trim();
+      try { await navigator.clipboard.writeText(urlStr); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = urlStr; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      btnCopyLocalUrl.textContent = '✓ Tersalin! Tempel di Chrome';
+      setTimeout(() => { btnCopyLocalUrl.textContent = 'Salin Alamat Lokal'; }, 3000);
+    });
 
-    function showInfo(msg) {
-      if (msg) errorBox.style.display = 'none';
-      infoBox.textContent = msg;
-      infoBox.style.display = msg ? 'block' : 'none';
-    }
-
-    function formatRupiah(num) {
-      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
-    }
+    function showErrorHtml(htmlMsg) { infoBox.style.display = 'none'; errorBox.innerHTML = htmlMsg; errorBox.style.display = htmlMsg ? 'block' : 'none'; }
+    function showInfo(msg) { if (msg) errorBox.style.display = 'none'; infoBox.textContent = msg; infoBox.style.display = msg ? 'block' : 'none'; }
+    function formatRupiah(num) { return 'Rp ' + Math.round(num).toLocaleString('id-ID'); }
+    function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
     async function handleFile(file) {
       if (!file) return;
-      const bufferPromise = readFileBufferSafe(file);
+      const bufferPromise = readFileBufferRobust(file);
       showInfo('Membaca struktur file Excel...');
-
       try {
         const buffer = await bufferPromise;
-        const det = detectFileContainer(buffer, file.name);
-
+        const det = detectFileContainer(buffer);
         if (det.kind === 'EMPTY') {
-          showErrorHtml(
-            '<strong>Android mengembalikan file kosong (0 byte) karena halaman HTML dibuka dari jalur <code>content://</code>:</strong>' +
-            '<ol>' +
-            '<li>Browser Chrome di Android memblokir akses lintas-berkas saat aplikasi HTML dibuka langsung dari File Manager (<code>content://media/external/...</code>).</li>' +
-            '<li><strong>Solusi Permanen:</strong> Unggah isi file <code>urut-transaksi-excel-pwa-v3.zip</code> ke <strong>GitHub Pages</strong> (alamat <code>https://...</code>), buka lewat Chrome, lalu klik <strong>Pasang Aplikasi</strong>. Setelah terpasang di layar utama HP, semua file Excel lokal terbaca 100% tanpa blokir.</li>' +
-            '</ol>'
-          );
+          contentUriBanner.classList.remove('hidden');
+          showErrorHtml('<strong>Browser Android mengembalikan 0 byte karena halaman HTML ini dibuka lewat jalur <code>content://</code>:</strong><ol><li>Tap tombol <strong>Salin Alamat Lokal</strong> pada kotak kuning di atas.</li><li>Buka tab baru di Chrome, tempel alamat tersebut ke kolom URL atas, lalu buka.</li></ol>');
           return;
         }
-
         if (det.kind === 'XLS_OLE2') {
-          showErrorHtml(
-            `<strong>Format file adalah Excel 97-2003 Binary (<code>.xls</code> / OLE2, signature: <code>${det.hex}</code>), bukan <code>.xlsx</code>:</strong>` +
-            '<ol>' +
-            '<li>Buka file tersebut di Excel / WPS Office / Google Sheets di HP atau PC, lalu pilih <strong>Simpan Sebagai (Save As) → Excel Workbook (.xlsx)</strong>.</li>' +
-            '<li>Unggah kembali file <code>.xlsx</code> hasil simpan ulang tersebut ke aplikasi ini agar seluruh format sel tetap 100% utuh.</li>' +
-            '</ol>'
-          );
+          showErrorHtml('<strong>Format file adalah Excel 97-2003 (<code>.xls</code>), bukan <code>.xlsx</code>:</strong> Buka di Excel/WPS lalu pilih <strong>Simpan Sebagai → Excel Workbook (.xlsx)</strong>.');
           return;
         }
-
-        let analyzedSheets = [];
-        let entries = null;
-        let sharedStrings = [];
-
+        let analyzedSheets = [], entries = null, sharedStrings = [];
         if (det.kind === 'XLSX_ZIP') {
           entries = await readZipArchive(buffer);
           const decoder = new TextDecoder('utf-8');
-          const ssXml = entries.has('xl/sharedStrings.xml')
-            ? decoder.decode(entries.get('xl/sharedStrings.xml').rawData)
-            : '';
+          const ssXml = entries.has('xl/sharedStrings.xml') ? decoder.decode(entries.get('xl/sharedStrings.xml').rawData) : '';
           sharedStrings = extractSharedStrings(ssXml);
-          const sheetRefs = resolveWorkbookSheets(entries);
-
-          analyzedSheets = sheetRefs.map(ref => {
-            const xmlText = decoder.decode(entries.get(ref.path).rawData);
-            return analyzeOoxmlSheet(ref.name, ref.path, xmlText, sharedStrings);
-          });
+          analyzedSheets = resolveWorkbookSheets(entries).map(ref => analyzeOoxmlSheet(ref.name, ref.path, decoder.decode(entries.get(ref.path).rawData), sharedStrings));
         } else if (det.kind === 'HTML_TABLE') {
-          const htmlText = new TextDecoder('utf-8').decode(new Uint8Array(buffer));
-          analyzedSheets = analyzeHtmlExcel(htmlText, file.name);
+          analyzedSheets = analyzeHtmlExcel(new TextDecoder('utf-8').decode(new Uint8Array(buffer)), file.name);
         } else {
-          showErrorHtml(
-            `<strong>Format isi file tidak dikenali sebagai <code>.xlsx</code> (Ukuran: ${buffer.byteLength.toLocaleString('id-ID')} byte · Header: <code>${det.hex}</code>):</strong>` +
-            '<ul>' +
-            '<li>Pastikan file yang dipilih adalah file Excel <code>.xlsx</code> yang valid (bukan pintasan/shortcut atau file terenkripsi).</li>' +
-            '<li>Jika file berasal dari SIMRS, buka terlebih dahulu di Excel / WPS Office lalu simpan ulang sebagai <strong>Excel Workbook (.xlsx)</strong>.</li>' +
-            '</ul>'
-          );
+          showErrorHtml(`<strong>Format file tidak dikenali sebagai <code>.xlsx</code> (Header: <code>${det.hex}</code>).</strong>`);
           return;
         }
-
         appState.fileName = file.name;
         appState.containerKind = det.kind;
         appState.zipEntries = entries;
         appState.sharedStrings = sharedStrings;
         appState.sheets = analyzedSheets;
         appState.selectedPaths = new Set(analyzedSheets.filter(s => s.valid).map(s => s.sheetPath));
-
         fileNameLabel.textContent = `${file.name} (${analyzedSheets.length} sheet)`;
         filePill.style.display = 'flex';
         dropzone.classList.add('hidden');
         configSection.classList.remove('hidden');
         showInfo('');
-
-        renderSheetList();
-        renderPreviewControls();
-        renderPreviewTable();
+        renderSheetList(); renderPreviewControls(); renderPreviewTable();
       } catch (err) {
-        console.error(err);
-        const isPermErr = String(err && (err.name || err.message)).toLowerCase().includes('permission') ||
-                          String(err && err.name).includes('NotReadableError');
-        if (isPermErr) {
-          showErrorHtml(
-            '<strong>Android memblokir izin baca URI file (<code>NotReadableError</code>):</strong>' +
-            '<ul>' +
-            '<li>Pilih ulang file melalui menu <strong>File Saya / Penyimpanan Internal → Folder Download</strong> (hindari tab <em>Terbaru / Recent</em>).</li>' +
-            '<li>Untuk akses permanen tanpa batasan Android, jalankan aplikasi PWA ini melalui <strong>GitHub Pages (<code>https://</code>)</strong>.</li>' +
-            '</ul>'
-          );
-        } else {
-          showErrorHtml('<strong>Gagal memproses file Excel:</strong> ' + escapeHtml(err.message || String(err)));
-        }
+        showErrorHtml('<strong>Gagal memproses file Excel:</strong> ' + escapeHtml(err.message || String(err)));
       }
     }
 
@@ -1576,251 +1065,125 @@
       for (const s of appState.sheets) {
         const div = document.createElement('label');
         div.className = 'sheet-item' + (s.valid ? '' : ' disabled');
-
         const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.disabled = !s.valid;
-        cb.checked = appState.selectedPaths.has(s.sheetPath);
-        cb.addEventListener('change', () => {
-          if (cb.checked) appState.selectedPaths.add(s.sheetPath);
-          else appState.selectedPaths.delete(s.sheetPath);
-          updateDownloadState();
-        });
-
+        cb.type = 'checkbox'; cb.disabled = !s.valid; cb.checked = appState.selectedPaths.has(s.sheetPath);
+        cb.addEventListener('change', () => { cb.checked ? appState.selectedPaths.add(s.sheetPath) : appState.selectedPaths.delete(s.sheetPath); btnDownload.disabled = appState.selectedPaths.size === 0; });
         const meta = document.createElement('div');
         meta.className = 'sheet-meta';
-        meta.innerHTML = `
-          <div class="sheet-name">${escapeHtml(s.sheetName)}</div>
-          <div class="sheet-info">${escapeHtml(s.reason)}</div>
-          <span class="tag ${s.valid ? 'tag-ok' : 'tag-warn'}">${s.valid ? 'Siap Diurutkan' : 'Dilewati'}</span>
-        `;
-
-        div.appendChild(cb);
-        div.appendChild(meta);
-        sheetList.appendChild(div);
+        meta.innerHTML = `<div class="sheet-name">${escapeHtml(s.sheetName)}</div><div class="sheet-info">${escapeHtml(s.reason)}</div><span class="tag ${s.valid ? 'tag-ok' : 'tag-warn'}">${s.valid ? 'Siap Diurutkan' : 'Dilewati'}</span>`;
+        div.appendChild(cb); div.appendChild(meta); sheetList.appendChild(div);
       }
-      updateDownloadState();
-    }
-
-    function updateDownloadState() {
       btnDownload.disabled = appState.selectedPaths.size === 0;
     }
-
     function renderPreviewControls() {
       const validSheets = appState.sheets.filter(s => s.valid);
       previewSheetSelect.innerHTML = '';
-      if (validSheets.length === 0) {
-        previewSection.classList.add('hidden');
-        return;
-      }
+      if (validSheets.length === 0) { previewSection.classList.add('hidden'); return; }
       previewSection.classList.remove('hidden');
       for (const s of validSheets) {
-        const opt = document.createElement('option');
-        opt.value = s.sheetPath;
-        opt.textContent = `Sheet: ${s.sheetName}`;
-        previewSheetSelect.appendChild(opt);
+        const opt = document.createElement('option'); opt.value = s.sheetPath; opt.textContent = `Sheet: ${s.sheetName}`; previewSheetSelect.appendChild(opt);
       }
     }
-
     function renderPreviewTable() {
-      const selectedPath = previewSheetSelect.value;
-      const sheet = appState.sheets.find(s => s.sheetPath === selectedPath);
+      const sheet = appState.sheets.find(s => s.sheetPath === previewSheetSelect.value);
       if (!sheet || !sheet.valid) return;
-
-      const sortOrder = sortOrderEl.value;
-      const tieBreaker = tieBreakerEl.value;
-      const renumber = renumberColAEl.checked;
-      const query = searchInput.value.trim().toLowerCase();
-
-      const sorted = getSortedBlocks(sheet.blocks, sortOrder, tieBreaker);
-
+      const sorted = getSortedBlocks(sheet.blocks, sortOrderEl.value, tieBreakerEl.value);
+      const sumPreview = computeSumRangePreview(sheet);
+      const sumEnabled = addSumFormulaEl.checked;
       kpiGrid.innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">Total Pasien Terurut</div>
-          <div class="kpi-value">${sheet.blocks.length} Pasien</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Total Komponen Tindakan</div>
-          <div class="kpi-value">${sheet.totalItems} Item</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Rentang Tanggal</div>
-          <div class="kpi-value" style="font-size: 0.98rem;">${formatTimestampID(sorted[0].tglTs)} → ${formatTimestampID(sorted[sorted.length - 1].tglTs)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Total Jasa Medis (Kolom K)</div>
-          <div class="kpi-value">${formatRupiah(sheet.totalJasa)}</div>
-        </div>
-      `;
-
+        <div class="kpi-card"><div class="kpi-label">Total Pasien Terurut</div><div class="kpi-value">${sheet.blocks.length} Pasien</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Komponen Tindakan</div><div class="kpi-value">${sheet.totalItems} Item</div></div>
+        <div class="kpi-card"><div class="kpi-label">Rentang Tanggal</div><div class="kpi-value" style="font-size:0.92rem;">${formatTimestampID(sorted[0].tglTs)} → ${formatTimestampID(sorted[sorted.length - 1].tglTs)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Jasa Medis (Kolom K)</div><div class="kpi-value">${formatRupiah(sheet.totalJasa)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Rumus SUM Kolom K</div><div class="kpi-value" style="font-size:0.9rem;">${sumEnabled ? escapeHtml(sumPreview.formula) : 'Nonaktif'}</div></div>`;
+      const query = searchInput.value.trim().toLowerCase();
+      const renumber = renumberColAEl.checked;
       const filtered = sorted.map((b, idx) => ({ ...b, newNo: renumber ? (idx + 1) : b.origNo }))
-        .filter(b => {
-          if (!query) return true;
-          const hay = [
-            b.namaPasien,
-            b.noRm,
-            b.ruangan,
-            b.penjamin,
-            b.tglDisplay,
-            ...b.items.map(it => it.tindakan + ' ' + it.kode)
-          ].join(' ').toLowerCase();
-          return hay.includes(query);
-        });
-
+        .filter(b => !query || [b.namaPasien, b.noRm, b.ruangan, b.penjamin, b.tglDisplay, ...b.items.map(it => it.tindakan + ' ' + it.kode)].join(' ').toLowerCase().includes(query));
       rowCountLabel.textContent = `Menampilkan ${filtered.length} dari ${sorted.length} transaksi pasien`;
       previewBody.innerHTML = '';
-
       for (const b of filtered) {
         const tr = document.createElement('tr');
-        const itemsHtml = b.items.map(it =>
-          `<span class="comp-pill">${escapeHtml(it.tindakan || it.kode)} (${formatRupiah(it.jasa)})</span>`
-        ).join('');
-
-        tr.innerHTML = `
-          <td class="center"><strong>${b.newNo}</strong></td>
-          <td class="center" style="color: var(--text-muted);">${b.origNo}</td>
-          <td style="white-space: nowrap; font-weight: 600;">${escapeHtml(b.tglDisplay)}</td>
-          <td>${escapeHtml(b.noRm)}</td>
-          <td><strong>${escapeHtml(b.namaPasien)}</strong></td>
-          <td>${escapeHtml(b.ruangan)}</td>
-          <td>${escapeHtml(b.penjamin)}</td>
-          <td>${itemsHtml || '<span style="color:#94a3b8;">-</span>'}</td>
-          <td class="num"><strong>${formatRupiah(b.totalJasa)}</strong></td>
-        `;
+        const itemsHtml = b.items.map(it => `<span class="comp-pill">${escapeHtml(it.tindakan || it.kode)} (${formatRupiah(it.jasa)})</span>`).join('');
+        tr.innerHTML = `<td class="center"><strong>${b.newNo}</strong></td><td class="center" style="color:var(--text-muted);">${b.origNo}</td><td style="white-space:nowrap;font-weight:600;">${escapeHtml(b.tglDisplay)}</td><td>${escapeHtml(b.noRm)}</td><td><strong>${escapeHtml(b.namaPasien)}</strong></td><td>${escapeHtml(b.ruangan)}</td><td>${escapeHtml(b.penjamin)}</td><td>${itemsHtml || '-'}</td><td class="num"><strong>${formatRupiah(b.totalJasa)}</strong></td>`;
         previewBody.appendChild(tr);
       }
+      previewFoot.innerHTML = sumEnabled
+        ? `<tr><td colspan="8">TOTAL JASA MEDIS (disisipkan pada Kolom K: <span class="formula-code">${escapeHtml(sumPreview.formula)}</span>)</td><td class="num">${formatRupiah(sheet.totalJasa)}</td></tr>`
+        : '';
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function triggerDownload(blob, outName) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = outName;
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    }
-
-    dropzone.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-    });
     dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        handleFile(e.dataTransfer.files[0]);
-      }
-    });
-    fileInput.addEventListener('change', e => {
-      if (e.target.files && e.target.files[0]) {
-        handleFile(e.target.files[0]);
-      }
-    });
-
+    dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
     btnReset.addEventListener('click', () => {
-      fileInput.value = '';
-      filePill.style.display = 'none';
-      dropzone.classList.remove('hidden');
-      configSection.classList.add('hidden');
-      previewSection.classList.add('hidden');
-      errorBox.style.display = 'none';
-      infoBox.style.display = 'none';
-      appState.zipEntries = null;
-      appState.sheets = [];
-      appState.selectedPaths.clear();
+      fileInput.value = ''; filePill.style.display = 'none'; dropzone.classList.remove('hidden');
+      configSection.classList.add('hidden'); previewSection.classList.add('hidden');
+      errorBox.style.display = 'none'; infoBox.style.display = 'none';
     });
-
-    btnSelectAll.addEventListener('click', () => {
-      appState.sheets.filter(s => s.valid).forEach(s => appState.selectedPaths.add(s.sheetPath));
-      renderSheetList();
-    });
-
-    btnClearAll.addEventListener('click', () => {
-      appState.selectedPaths.clear();
-      renderSheetList();
-    });
-
-    [sortOrderEl, tieBreakerEl, renumberColAEl, previewSheetSelect].forEach(el => {
-      el.addEventListener('change', renderPreviewTable);
-    });
+    btnSelectAll.addEventListener('click', () => { appState.sheets.filter(s => s.valid).forEach(s => appState.selectedPaths.add(s.sheetPath)); renderSheetList(); });
+    btnClearAll.addEventListener('click', () => { appState.selectedPaths.clear(); renderSheetList(); });
+    [sortOrderEl, tieBreakerEl, renumberColAEl, addSumFormulaEl, previewSheetSelect].forEach(el => el.addEventListener('change', renderPreviewTable));
     searchInput.addEventListener('input', renderPreviewTable);
 
     btnDownload.addEventListener('click', async () => {
       if (appState.selectedPaths.size === 0) return;
       btnDownload.disabled = true;
-      errorBox.style.display = 'none';
-
       try {
-        const sortOrder = sortOrderEl.value;
-        const tieBreaker = tieBreakerEl.value;
-        const renumberColA = renumberColAEl.checked;
+        const sortOrder = sortOrderEl.value, tieBreaker = tieBreakerEl.value;
+        const renumberColA = renumberColAEl.checked, addSumFormula = addSumFormulaEl.checked;
         const baseName = appState.fileName.replace(/\.[^.]+$/, '');
         const suffix = sortOrder === 'asc' ? 'terurut_tgl_asc' : 'terurut_tgl_desc';
-
+        let blob, outName, noteMsg;
         if (appState.containerKind === 'XLSX_ZIP') {
           const encoder = new TextEncoder();
+          const decoder = new TextDecoder('utf-8');
           const clonedEntries = new Map();
-          for (const [k, v] of appState.zipEntries.entries()) {
-            clonedEntries.set(k, { ...v });
-          }
+          for (const [k, v] of appState.zipEntries.entries()) clonedEntries.set(k, { ...v });
+          let wbXml = clonedEntries.has('xl/workbook.xml') ? decoder.decode(clonedEntries.get('xl/workbook.xml').rawData) : '';
+          const sumNotes = [];
           for (const sheet of appState.sheets) {
             if (sheet.valid && appState.selectedPaths.has(sheet.sheetPath)) {
-              const newXml = buildSortedOoxmlXml(sheet, sortOrder, tieBreaker, renumberColA);
-              clonedEntries.get(sheet.sheetPath).rawData = encoder.encode(newXml);
+              const res = buildSortedOoxmlXml(sheet, sortOrder, tieBreaker, renumberColA, addSumFormula);
+              clonedEntries.get(sheet.sheetPath).rawData = encoder.encode(res.xml);
+              if (res.insertedRowAt !== null && wbXml) {
+                wbXml = updateWorkbookPrintAreas(wbXml, sheet.sheetName, res.insertedRowAt, 1);
+              }
+              if (addSumFormula) sumNotes.push(`${sheet.sheetName}: ${res.formula}`);
             }
           }
-          const outBuffer = await writeZipArchive(clonedEntries);
-          const blob = new Blob([outBuffer], {
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-          });
-          const outName = `${baseName}_${suffix}.xlsx`;
-          triggerDownload(blob, outName);
-          showInfo(`Berhasil mengekspor "${outName}" (${appState.selectedPaths.size} sheet diperbarui tanpa merubah format sumber).`);
-        } else if (appState.containerKind === 'HTML_TABLE') {
-          const sheet = appState.sheets[0];
-          const newHtml = buildSortedHtmlExcel(sheet, sortOrder, tieBreaker, renumberColA);
-          const blob = new Blob([newHtml], { type: 'application/vnd.ms-excel;charset=utf-8' });
-          const outName = `${baseName}_${suffix}.xls`;
-          triggerDownload(blob, outName);
-          showInfo(`Berhasil mengekspor "${outName}" dengan mempertahankan format HTML-Excel SIMRS asli.`);
+          if (wbXml) {
+            wbXml = setWorkbookFullCalc(wbXml);
+            clonedEntries.get('xl/workbook.xml').rawData = encoder.encode(wbXml);
+          }
+          blob = new Blob([await writeZipArchive(clonedEntries)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          outName = `${baseName}_${suffix}.xlsx`;
+          noteMsg = addSumFormula
+            ? `Berhasil mengekspor "${outName}" dengan rumus Kolom K (${sumNotes.join(', ')}).`
+            : `Berhasil mengekspor "${outName}" tanpa merubah format sumber.`;
+        } else {
+          blob = new Blob([buildSortedHtmlExcel(appState.sheets[0], sortOrder, tieBreaker, renumberColA, addSumFormula)], { type: 'application/vnd.ms-excel;charset=utf-8' });
+          outName = `${baseName}_${suffix}.xls`;
+          noteMsg = `Berhasil mengekspor "${outName}"${addSumFormula ? ' dengan rumus =SUM di Kolom K' : ''}.`;
         }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = outName; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        showInfo(noteMsg);
       } catch (err) {
-        console.error(err);
         showErrorHtml('<strong>Gagal membuat file Excel hasil:</strong> ' + escapeHtml(err.message || String(err)));
       } finally {
         btnDownload.disabled = false;
       }
     });
 
-    // =========================================================================
-    // 5. SERVICE WORKER & PWA INSTALL PROMPT
-    // =========================================================================
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
-
     let deferredPrompt = null;
     const btnInstall = document.getElementById('btnInstall');
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      btnInstall.style.display = 'inline-block';
-    });
-
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; btnInstall.style.display = 'inline-block'; });
     btnInstall.addEventListener('click', async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
