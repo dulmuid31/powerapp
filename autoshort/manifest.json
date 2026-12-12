@@ -1,0 +1,24 @@
+{
+  "name": "Urut Transaksi Excel Offline",
+  "short_name": "Urut Excel",
+  "description": "Aplikasi PWA offline untuk mengurutkan blok transaksi pasien pada file Excel (.xlsx) berdasarkan tanggal transaksi tanpa merubah format sumber.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
